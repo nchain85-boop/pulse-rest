@@ -108,3 +108,36 @@ test('a broken streak gets kind copy',()=>withPage({now:'2026-12-19T13:00:00'},a
   await load(page,base,ME({sleep:{'2026-12-10':{bed:'23:00',up:'07:00'},'2026-12-19':{bed:'02:00',up:'10:00'}}}));
   assert.match(await today(page),/New streak starts tonight/);
 }));
+
+test('clearing the wake time keeps the last one',()=>withPage({now:'2026-12-19T08:00:00'},async({page})=>{
+  await load(page,base,ME());
+  await page.fill('#ciUp','');
+  assert.match(await today(page),/8h 0m/);
+  await page.click('[data-act="saveCheckin"]');
+  assert.deepEqual((await state(page)).sleep['2026-12-19'],{bed:'23:00',up:'07:00'});
+}));
+
+test('adding a night that is already logged asks first',()=>withPage({now:'2026-12-19T13:00:00'},async({page})=>{
+  await load(page,base,ME({sleep:{'2026-12-17':{bed:'22:00',up:'06:00'}}}));
+  await page.click('[data-act="addNight"]');await page.fill('#nightDate','2026-12-17');await page.click('[data-act="saveNight"]');
+  assert.ok(await page.locator('#askYes').isVisible());
+  assert.deepEqual((await state(page)).sleep['2026-12-17'],{bed:'22:00',up:'06:00'});
+}));
+
+test('a night can be deleted',()=>withPage({now:'2026-12-19T13:00:00'},async({page})=>{
+  await load(page,base,ME({sleep:{'2026-12-19':{bed:'23:00',up:'07:00'}}}));
+  await page.click('[data-act="editNight"]');await page.click('[data-act="delNight"]');
+  assert.equal((await state(page)).sleep['2026-12-19'],undefined);
+}));
+
+test('cannot log a night that has not happened yet',()=>withPage({now:'2026-12-20T01:15:00'},async({page})=>{
+  await load(page,base,ME({sleep:{'2026-12-19':{bed:'23:00',up:'07:00'}}}));
+  await page.click('[data-act="addNight"]');
+  assert.equal(await page.getAttribute('#nightDate','max'),'2026-12-19');
+}));
+
+test('face groups have their own labels',()=>withPage({now:'2026-12-19T08:00:00'},async({page})=>{
+  await load(page,base,ME({settings:{...settings,bed:'08:30',wake:'16:30'}})); // wind-down card and check-in on screen together
+  const labels=await page.locator('#v-today .faces').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')));
+  assert.equal(labels.length,2);assert.notEqual(labels[0],labels[1]);
+}));

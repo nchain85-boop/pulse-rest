@@ -42,3 +42,11 @@ test('only clears its own caches',()=>withPage({},async({page})=>{
   assert.ok(keys.includes('pulse-v5'),'Pulse cache kept: '+keys);
   assert.ok(!keys.includes('pulse-rest-0'),'old Rest cache removed: '+keys);
 }));
+
+test('link preview tags point at a small absolute image',async()=>{
+  const fs=require('fs'),path=require('path');const html=fs.readFileSync(path.join(__dirname,'../../index.html'),'utf8');
+  const img=html.match(/property="og:image" content="([^"]+)"/)[1];
+  assert.equal(img,'https://nchain85-boop.github.io/pulse-rest/icons/og-image.jpg');
+  assert.ok(fs.statSync(path.join(__dirname,'../../icons/og-image.jpg')).size<300*1024);
+  assert.match(html,/name="twitter:card" content="summary_large_image"/);
+});
