@@ -13,6 +13,7 @@ function rToday(){const now=new Date(),dk=RL.dayKeyFor(now),t=target(),out=[];
   if(RL.supportNeeded({entries:S.entries,today:now,lastShown:S.supportShown}))out.push(supportCard());
   const wd=RL.windDown(now,t,S.entries);if(wd)out.push(windCard(wd));
   if(dk===dkey(now)&&!S.sleep[dk])out.push(checkinCard());
+  if(streakNow()===0&&Object.keys(S.sleep).length)out.push(`<p class="muted center">New streak starts tonight. Aim for ${S.settings.bed}.</p>`);
   out.push(timeline(dk));
   out.push(`<button class="btn wide nowbtn" data-act="moodNow">${icon.heart} How are you now?</button>`);
   const missed=[1,2,3,4,5,6,7].some(i=>!S.sleep[dkey(addDays(parseKey(dk),-i))]);
@@ -46,10 +47,13 @@ function supportCard(){return `<div class="card support" role="region" aria-labe
 /* ---- logging ---- */
 function newEntry(score,tags,note,src){return {id:uid(),t:new Date().toISOString(),score,tags,note,src}}
 function afterLog(){
-  save();const got=RL.badges(S).filter(b=>!S.badges.includes(b));
+  save();const got=S.demo?[]:RL.badges(S).filter(b=>!S.badges.includes(b));
   if(got.length){S.badges.push(...got);save();got.forEach(id=>badgeFlip(RL.BADGES.find(b=>b.id===id)))}
   render()}
-function streakNow(){return RL.streak({sleep:S.sleep,target:target(),today:new Date()}).cur}
+// Until you check in, the streak shows as if last night will be on schedule, so one missed night doesn't read as 0
+// while a freeze can still cover it.
+function streakNow(){const t=target(),now=new Date(),r=RL.streak({sleep:S.sleep,target:t,today:now});if(r.todayDone)return r.cur;
+  const k=RL.dayKeyFor(now),hyp=RL.streak({sleep:{...S.sleep,[k]:{bed:t.bed,up:t.wake}},target:t,today:now});return Math.max(r.cur,hyp.cur-1)}
 ACTIONS.saveCheckin=()=>{const dk=RL.dayKeyFor(new Date()),prev=streakNow();
   S.sleep[dk]={bed:ci.bed,up:ci.up};if(ci.mood)S.entries.push(newEntry(ci.mood,[...ci.tags],'','morning'));
   Object.assign(ci,{bed:null,up:null,mood:null,tags:[]});

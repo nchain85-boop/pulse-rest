@@ -80,3 +80,20 @@ test('badges show earned and how to earn the rest',()=>withPage({now:'2026-12-19
   assert.match(await v.locator('.badge.got').innerText(),/Steady week/);
   assert.match(await v.innerText(),/Thirty nights on schedule in total/);
 }));
+
+test('erase asks first when there is real data',()=>withPage({},async({page})=>{
+  await load(page,base,ME());
+  await you(page);await page.click('#v-you [data-act=startFresh]');
+  assert.ok(await page.locator('#askYes').isVisible());
+  assert.equal((await state(page)).entries.length,1);
+  await page.click('#askYes');
+  assert.equal((await state(page)).entries.length,0);
+}));
+
+test('backup can be copied as text',()=>withPage({now:'2026-12-19T10:00:00'},async({page})=>{
+  await load(page,base,ME());
+  await you(page);await page.click('[data-act=backupText]');
+  const txt=await page.inputValue('#backupOut');
+  const o=JSON.parse(txt);assert.equal(o.app,'pulse-rest');assert.equal(o.entries.length,1);
+  assert.equal((await state(page)).lastBackup,'2026-12-19');
+}));

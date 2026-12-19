@@ -7,11 +7,19 @@ const EXTRA_TAGS=['hopeless','lonely','grateful','focused'];
 function fresh(){return {v:1,demo:false,onboarded:false,
   settings:{bed:'23:00',wake:'07:00',window:30,tags:[...STARTER_TAGS],theme:'system'},
   sleep:{},entries:[],badges:[],lastBackup:null,backupNag:null,supportShown:null}}
-function migrate(o){const n=fresh(),out={...n,...o,settings:{...n.settings,...(o&&o.settings||{})}};
-  if(!out.sleep||typeof out.sleep!=='object'||Array.isArray(out.sleep))out.sleep={};
-  if(!Array.isArray(out.entries))out.entries=[];
-  if(!Array.isArray(out.badges))out.badges=[];
-  if(!Array.isArray(out.settings.tags))out.settings.tags=[...STARTER_TAGS];
+// Saved data can come from a backup file someone was sent, so every field is checked before it reaches the page.
+const HHMM=/^([01]\d|2[0-3]):[0-5]\d$/,DAYK=/^\d{4}-\d\d-\d\d$/,SAFEID=/^[\w-]{1,40}$/;
+function migrate(o){const n=fresh(),out={...n,...o,settings:{...n.settings,...(o&&o.settings||{})}},g=out.settings;
+  if(!HHMM.test(g.bed))g.bed=n.settings.bed;if(!HHMM.test(g.wake))g.wake=n.settings.wake;
+  if(![15,30,45,60].includes(g.window))g.window=30;if(!['system','light','dark'].includes(g.theme))g.theme='system';
+  g.tags=Array.isArray(g.tags)?g.tags.filter(t=>typeof t==='string'&&t.length<=24):[...STARTER_TAGS];
+  const sl=out.sleep&&typeof out.sleep==='object'&&!Array.isArray(out.sleep)?out.sleep:{};out.sleep={};
+  Object.entries(sl).forEach(([k,v])=>{if(DAYK.test(k)&&v&&HHMM.test(v.bed)&&HHMM.test(v.up))out.sleep[k]={bed:v.bed,up:v.up}});
+  out.entries=(Array.isArray(out.entries)?out.entries:[]).filter(e=>e&&Number.isInteger(e.score)&&e.score>=1&&e.score<=5&&!isNaN(new Date(e.t)))
+    .map(e=>({id:SAFEID.test(e.id)?e.id:uid(),t:new Date(e.t).toISOString(),score:e.score,tags:Array.isArray(e.tags)?e.tags.filter(t=>typeof t==='string').slice(0,12):[],
+      note:typeof e.note==='string'?e.note.slice(0,200):'',src:['morning','now','winddown'].includes(e.src)?e.src:'now'}));
+  out.badges=Array.isArray(out.badges)?out.badges.filter(b=>RL.BADGES.some(x=>x.id===b)):[];
+  ['lastBackup','backupNag','supportShown'].forEach(k=>{if(out[k]!=null&&!DAYK.test(out[k]))out[k]=null});
   out.v=1;return out}
 let S;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -39,4 +47,5 @@ loadState();
 
 // Sample-data banner on Today.
 function renderDemo(){$('#demo').innerHTML=S.demo&&tab==='today'?`<div class="banner" role="region" aria-label="Sample data"><span>This is sample data, so you can look around.</span><button data-act="startFresh">Start fresh</button></div>`:''}
-ACTIONS.startFresh=()=>startFresh();
+ACTIONS.startFresh=()=>{if(S.demo||(!S.entries.length&&!Object.keys(S.sleep).length)){startFresh();return}
+  ask('This erases all your sleep logs and moods on this phone. Save a backup first if you might want them back.',startFresh,'Erase everything',{title:'Erase everything?'})};

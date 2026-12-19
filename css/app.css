@@ -84,5 +84,5 @@ nav.tabs .in{grid-template-columns:repeat(3,minmax(0,1fr))}
 .family{display:flex;gap:10px;align-items:flex-start}.family svg{width:20px;height:20px;flex:none;color:var(--hott);margin-top:3px}
 .about a{color:var(--hott)}
 .addtag{display:grid;grid-template-columns:1fr auto;gap:8px}
-#newTag,#restoreTxt{width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--well);color:var(--ink)}
+#newTag,#restoreTxt,#backupOut{width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--well);color:var(--ink)}
 .nudge{border:2px solid var(--hot)}

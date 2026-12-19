@@ -83,3 +83,28 @@ test('missed nights can be logged late',()=>withPage({now:'2026-12-19T13:00:00'}
   await page.fill('#nightDate','2026-12-18');await page.click('[data-act="saveNight"]');
   const S=await state(page);assert.deepEqual(S.sleep['2026-12-18'],{bed:'23:00',up:'07:00'});
 }));
+
+test('Today refreshes when the app comes back',()=>withPage({now:'2026-12-19T08:00:00'},async({page})=>{
+  await load(page,base,ME());
+  await page.evaluate(()=>{$('#v-today').innerHTML='stale'});
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  assert.match(await today(page),/Good morning/);
+}));
+
+test('sample data does not award badges',()=>withPage({now:'2026-12-19T08:00:00'},async({page})=>{
+  await load(page,base,null);
+  await page.click('[data-mood="4"]');await page.click('[data-act="saveCheckin"]');await page.waitForTimeout(200);
+  assert.deepEqual((await state(page)).badges,[]);
+  assert.equal(await page.locator('.celebrate.badgeov').count(),0);
+}));
+
+test('streak holds until you check in after one missed night',()=>withPage({now:'2026-12-19T08:00:00'},async({page})=>{
+  const sleep={};for(const d of [14,15,16,17])sleep['2026-12-'+d]={bed:'23:00',up:'07:00'};
+  await load(page,base,ME({sleep}));
+  assert.equal(await page.locator('#streakN').innerText(),'4');
+}));
+
+test('a broken streak gets kind copy',()=>withPage({now:'2026-12-19T13:00:00'},async({page})=>{
+  await load(page,base,ME({sleep:{'2026-12-10':{bed:'23:00',up:'07:00'},'2026-12-19':{bed:'02:00',up:'10:00'}}}));
+  assert.match(await today(page),/New streak starts tonight/);
+}));

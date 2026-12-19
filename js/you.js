@@ -11,7 +11,7 @@ function rYou(){const t=S.settings,earned=new Set([...S.badges,...RL.badges(S)])
   <div class="card"><h2>Mood tags</h2><p class="muted">${t.tags.map(esc).join(', ')||'No tags yet'}</p><button class="btn ghost" data-act="tags">Edit tags</button></div>
   <div class="card"><h2>Badges</h2><div class="badges">${RL.BADGES.map(b=>{const got=earned.has(b.id);return `<div class="badge ${got?'got':''}"><span class="bi" aria-hidden="true">${got?icon.moon:icon.lock}</span><b>${esc(b.name)}</b><small>${got?'Earned':esc(b.how)}</small></div>`}).join('')}</div></div>
   <div class="card"><h2>Appearance</h2><div class="seg" role="group" aria-label="Theme">${[['system','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-theme-pick="${k}" aria-pressed="${t.theme===k}" class="${t.theme===k?'on':''}">${l}</button>`).join('')}</div></div>
-  <div class="card"><h2>Backup</h2><p class="muted">${S.lastBackup?`Last saved ${fmtDayLong(S.lastBackup)}.`:'No backup saved yet.'}</p><div class="g2"><button class="btn ghost" data-act="backup">Save a backup</button><button class="btn ghost" data-act="restore">Restore</button></div></div>
+  <div class="card"><h2>Backup</h2><p class="muted">${S.lastBackup?`Last saved ${fmtDayLong(S.lastBackup)}.`:'No backup saved yet.'}</p><div class="g2"><button class="btn ghost" data-act="backup">Save a backup</button><button class="btn ghost" data-act="restore">Restore</button></div><button class="link" data-act="backupText">Copy backup as text instead</button></div>
   <div class="card about"><h2>About</h2><p><b>Private by design. Your data never leaves your phone.</b> No account, no tracking, no ads.</p>
     <p>Pulse Rest is not a medical tool. If you're worried about your sleep or your mood, talk to your GP.</p>
     <p class="family">${icon.heart}<span>Part of the Pulse family. Also try <a href="${PULSE_URL}" target="_blank" rel="noopener">Pulse</a> for workouts and meals.</span></p>
@@ -44,6 +44,10 @@ ACTIONS.saveTags=()=>{S.settings.tags=tgs;save();closeSheet();render();toast('Ta
 const backupName=()=>`pulse-rest-backup-${dkey()}.json`;
 ACTIONS.backup=()=>{const txt=JSON.stringify({app:'pulse-rest',...S});try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=backupName();document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);S.lastBackup=dkey();save();render();toast('Backup saved to your Downloads')}catch(e){toast('Saving files is blocked here')}};
+ACTIONS.backupText=async()=>{const txt=JSON.stringify({app:'pulse-rest',...S});S.lastBackup=dkey();save();
+  openSheet(`<h2>Backup as text</h2><p class="muted">Copy this and keep it somewhere safe, like a note or an email to yourself. Paste it into Restore to bring everything back.</p><textarea id="backupOut" rows="6" readonly>${esc(txt)}</textarea><button class="btn wide" data-act="copyBackup" style="margin-top:12px">Copy</button>`);
+  render()};
+ACTIONS.copyBackup=async()=>{const el=$('#backupOut');try{await navigator.clipboard.writeText(el.value);toast('Copied')}catch(e){el.focus();el.select();toast('Select all and copy')}};
 ACTIONS.restore=()=>openSheet(`<h2>Restore a backup</h2><p class="muted">Choose a Pulse Rest backup file, or paste its text.</p>
   <input type="file" id="restoreFile" accept="application/json,.json"><label class="fl" for="restoreTxt">Or paste the text</label><textarea id="restoreTxt" rows="4"></textarea>
   <button class="btn wide" data-act="doRestore" style="margin-top:12px">Restore</button>`);

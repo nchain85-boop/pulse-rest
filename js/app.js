@@ -28,6 +28,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   else if(act==='keepEdit')$('#discard').hidden=true;else if(act==='discard')closeSheet();
   else if(ACTIONS[act])ACTIONS[act](a,e)});
 
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#sheet').classList.contains('on'))render()});
+setInterval(()=>{if(tab==='today'&&document.visibilityState==='visible'&&!$('#sheet').classList.contains('on')&&!document.activeElement?.matches?.('input'))render()},60000);
 function start(){if(typeof window.boot==='function')window.boot();go((location.hash||'#today').slice(1),false)}
 start();
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
