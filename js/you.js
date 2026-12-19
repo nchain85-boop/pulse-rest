@@ -1,0 +1,65 @@
+/* ---------- You: targets, tags, theme, badges, backup, about ---------- */
+const PULSE_URL='https://nchain85-boop.github.io/pulse-fitness/';
+function applyTheme(){const t=S.settings.theme,r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;
+  const dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.dataset.mode=dark?'dark':'light'}
+applyTheme();
+function backupDue(){if(S.demo||S.entries.length<10)return false;if(!S.lastBackup)return true;return (Date.now()-parseKey(S.lastBackup))/864e5>=7}
+
+function rYou(){const t=S.settings,earned=new Set([...S.badges,...RL.badges(S)]);
+  return `${backupDue()?`<div class="card nudge"><h2>Time for a backup</h2><p class="muted">Your data only lives on this phone. Save a copy now and then, in case you lose or change it.</p><button class="btn" data-act="backup">Save a backup</button></div>`:''}
+  <div class="card"><h2>Your schedule</h2><p class="big">${t.bed} to ${t.wake}</p><p class="muted">Every day, within ±${t.window} minutes.</p><button class="btn ghost" data-act="targets">Change schedule</button></div>
+  <div class="card"><h2>Mood tags</h2><p class="muted">${t.tags.map(esc).join(', ')||'No tags yet'}</p><button class="btn ghost" data-act="tags">Edit tags</button></div>
+  <div class="card"><h2>Badges</h2><div class="badges">${RL.BADGES.map(b=>{const got=earned.has(b.id);return `<div class="badge ${got?'got':''}"><span class="bi" aria-hidden="true">${got?icon.moon:icon.lock}</span><b>${esc(b.name)}</b><small>${got?'Earned':esc(b.how)}</small></div>`}).join('')}</div></div>
+  <div class="card"><h2>Appearance</h2><div class="seg" role="group" aria-label="Theme">${[['system','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-theme-pick="${k}" aria-pressed="${t.theme===k}" class="${t.theme===k?'on':''}">${l}</button>`).join('')}</div></div>
+  <div class="card"><h2>Backup</h2><p class="muted">${S.lastBackup?`Last saved ${fmtDayLong(S.lastBackup)}.`:'No backup saved yet.'}</p><div class="g2"><button class="btn ghost" data-act="backup">Save a backup</button><button class="btn ghost" data-act="restore">Restore</button></div></div>
+  <div class="card about"><h2>About</h2><p><b>Private by design. Your data never leaves your phone.</b> No account, no tracking, no ads.</p>
+    <p>Pulse Rest is not a medical tool. If you're worried about your sleep or your mood, talk to your GP.</p>
+    <p class="family">${icon.heart}<span>Part of the Pulse family. Also try <a href="${PULSE_URL}" target="_blank" rel="noopener">Pulse</a> for workouts and meals.</span></p>
+    <button class="link" data-act="startFresh">Erase everything and start fresh</button></div>`}
+
+/* ---- schedule ---- */
+let tsh=null;
+function targetsSheet(){const t=S.settings;tsh={window:t.window};
+  openSheet(`<h2>Your schedule</h2><p class="muted">One schedule for every day. Steady times help most.</p>
+    <div class="g2 obtimes"><label>Bed<input type="time" id="sBed" value="${t.bed}" step="300"></label><label>Up<input type="time" id="sWake" value="${t.wake}" step="300"></label></div>
+    <h3 class="h3">How close counts as on schedule?</h3><div class="chips" role="group" aria-label="Window">${[15,30,45,60].map(m=>`<button class="chip ${t.window===m?'on':''}" data-win="${m}" aria-pressed="${t.window===m}">±${m} min</button>`).join('')}</div>
+    <button class="btn wide" data-act="saveTargets" style="margin-top:16px">Save</button>`,{guard:true})}
+ACTIONS.targets=()=>targetsSheet();
+ACTIONS.saveTargets=()=>{const bed=$('#sBed').value,wake=$('#sWake').value;if(!bed||!wake){toast('Fill in both times');return}
+  Object.assign(S.settings,{bed,wake,window:tsh.window});ci.bed=null;save();closeSheet();render();toast('Schedule saved')};
+
+/* ---- tags ---- */
+let tgs=null;
+function tagsSheet(){tgs=[...S.settings.tags];const all=[...new Set([...STARTER_TAGS,...EXTRA_TAGS,...tgs])];
+  openSheet(`<h2>Mood tags</h2><p class="muted">Pick the tags you want when you log a mood.</p>
+    <div class="chips tagpick" role="group" aria-label="Mood tags">${all.map(t=>`<button class="chip ${tgs.includes(t)?'on':''}" data-tag="${esc(t)}" aria-pressed="${tgs.includes(t)}">${esc(t)}</button>`).join('')}</div>
+    <label class="fl" for="newTag">Add your own</label><div class="addtag"><input id="newTag" maxlength="20" placeholder="e.g. hopeful"><button class="btn sm" data-act="addTag">Add</button></div>
+    <button class="btn wide" data-act="saveTags" style="margin-top:16px">Save</button>`,{guard:true})}
+ACTIONS.tags=()=>tagsSheet();
+ACTIONS.addTag=()=>{const v=$('#newTag').value.trim().toLowerCase();if(!v)return;if(!tgs.includes(v))tgs.push(v);
+  const box=$('.tagpick');if(!box.querySelector(`[data-tag="${CSS.escape(v)}"]`))box.insertAdjacentHTML('beforeend',`<button class="chip on" data-tag="${esc(v)}" aria-pressed="true">${esc(v)}</button>`);$('#newTag').value='';markDirty()};
+ACTIONS.saveTags=()=>{S.settings.tags=tgs;save();closeSheet();render();toast('Tags saved')};
+
+/* ---- backup and restore ---- */
+const backupName=()=>`pulse-rest-backup-${dkey()}.json`;
+ACTIONS.backup=()=>{const txt=JSON.stringify({app:'pulse-rest',...S});try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=backupName();document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);S.lastBackup=dkey();save();render();toast('Backup saved to your Downloads')}catch(e){toast('Saving files is blocked here')}};
+ACTIONS.restore=()=>openSheet(`<h2>Restore a backup</h2><p class="muted">Choose a Pulse Rest backup file, or paste its text.</p>
+  <input type="file" id="restoreFile" accept="application/json,.json"><label class="fl" for="restoreTxt">Or paste the text</label><textarea id="restoreTxt" rows="4"></textarea>
+  <button class="btn wide" data-act="doRestore" style="margin-top:12px">Restore</button>`);
+ACTIONS.doRestore=()=>restoreText($('#restoreTxt').value);
+function restoreText(txt){let o;try{o=JSON.parse(txt)}catch(e){o=null}
+  if(!o||typeof o!=='object'){toast("That doesn't look like a Pulse Rest backup");return {ok:false}}
+  const ours=o.app==='pulse-rest'||(o.v&&Array.isArray(o.entries));
+  if(!ours){toast(Array.isArray(o.sessions)||Array.isArray(o.food)?'This backup is from a different app (Pulse fitness). Restore it there instead.':"That doesn't look like a Pulse Rest backup");return {ok:false}}
+  ask('Restore this backup? It replaces everything currently stored in Pulse Rest on this phone.',()=>{const prev=JSON.stringify(S);const {app,...rest}=o;void app;
+    S=migrate(rest);S.demo=false;S.onboarded=true;save();applyTheme();closeSheet();render();toast('Backup restored',()=>{S=JSON.parse(prev);save();applyTheme();render()})},'Restore',{safe:true,title:'Restore backup?'});
+  return {ok:true}}
+document.addEventListener('change',e=>{if(e.target.id==='restoreFile'){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreText(r.result);r.readAsText(f);e.target.value=''}});
+
+document.addEventListener('click',e=>{
+  const th=e.target.closest('[data-theme-pick]');if(th){S.settings.theme=th.dataset.themePick;save();applyTheme();render();return}
+  const w=e.target.closest('#sheet [data-win]');if(w&&tsh){tsh.window=+w.dataset.win;w.parentNode.querySelectorAll('.chip').forEach(c=>{const on=c===w;c.classList.toggle('on',on);c.setAttribute('aria-pressed',String(on))});markDirty();return}
+  const tg=e.target.closest('.tagpick [data-tag]');if(tg&&tgs){const t=tg.dataset.tag,i=tgs.indexOf(t);i<0?tgs.push(t):tgs.splice(i,1);tg.classList.toggle('on',i<0);tg.setAttribute('aria-pressed',String(i<0));markDirty()}
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);

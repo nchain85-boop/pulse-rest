@@ -92,7 +92,7 @@ document.addEventListener('click',e=>{
     if(grp.classList.contains('ci'))ci.mood=n;else if(msh)msh.score=n;
     grp.querySelectorAll('.face').forEach(b=>b.setAttribute('aria-pressed',String(b===f)));vib(8);if(grp.classList.contains('ms'))markDirty();return}
   const tg=e.target.closest('[data-tag]');
-  if(tg&&!tg.closest('#ob')){const list=tg.closest('.chips').classList.contains('ci')?ci.tags:msh?.tags;if(!list)return;const t=tg.dataset.tag,i=list.indexOf(t);
+  if(tg&&!tg.closest('#ob,.tagpick')){const list=tg.closest('.chips').classList.contains('ci')?ci.tags:msh?.tags;if(!list)return;const t=tg.dataset.tag,i=list.indexOf(t);
     i<0?list.push(t):list.splice(i,1);tg.classList.toggle('on',i<0);tg.setAttribute('aria-pressed',String(i<0));if(tg.closest('#sheet'))markDirty()}
 });
 document.addEventListener('input',e=>{if(e.target.id==='ciBed'||e.target.id==='ciUp'){ci[e.target.id==='ciBed'?'bed':'up']=e.target.value||ci.bed;$('#ciLen').textContent=ciLen()}});

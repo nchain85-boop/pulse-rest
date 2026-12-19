@@ -74,3 +74,15 @@ nav.tabs .in{grid-template-columns:repeat(3,minmax(0,1fr))}
 .shareimg{width:100%;max-width:300px;height:auto;border-radius:18px;display:block;margin:0 auto 10px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
 .chk input{width:22px;height:22px;accent-color:var(--hot)}
+/* you */
+.big{font:800 30px Outfit;margin:0 0 4px}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.badge{background:var(--well);border-radius:16px;padding:12px;display:grid;gap:4px;justify-items:start}
+.badge .bi svg{width:26px;height:26px;color:var(--mute)}
+.badge.got{background:var(--soft)}.badge.got .bi svg{color:var(--hott)}
+.badge small{color:var(--mute);font-size:12px;line-height:1.35}
+.family{display:flex;gap:10px;align-items:flex-start}.family svg{width:20px;height:20px;flex:none;color:var(--hott);margin-top:3px}
+.about a{color:var(--hott)}
+.addtag{display:grid;grid-template-columns:1fr auto;gap:8px}
+#newTag,#restoreTxt{width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--well);color:var(--ink)}
+.nudge{border:2px solid var(--hot)}
