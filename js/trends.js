@@ -30,7 +30,9 @@ function moodChart(keys){const n=keys.length,y=v=>PT+(5-v)/4*(CH-PT-PB);
   const pts=day.map((d,i)=>d?`<circle class="pt" cx="${xAt(i,n)}" cy="${y(d.m)}" r="3.5"/>`:'').join('');
   const avg=day.filter(Boolean),label=avg.length?`Mood chart. Average ${(avg.reduce((a,d)=>a+d.m,0)/avg.length).toFixed(1)} out of 5 over ${avg.length} days.`:'Mood chart. No moods logged in this range.';
   return svg('moodc',label,grid+rng+path+pts+xLabels(keys))}
-function sleepChart(keys){const n=keys.length,t=target(),START=20*60,SPAN=16*60,y=hhmm=>PT+(((RL.toMin(hhmm)-START)%1440+1440)%1440)/SPAN*(CH-PT-PB);
+function sleepChart(keys){const n=keys.length,t=target(),START=20*60,SPAN=16*60;
+  // Times outside 20:00 to 12:00 sit at the nearer edge of the chart instead of wrapping round.
+  const y=hhmm=>{let o=((RL.toMin(hhmm)-START)%1440+1440)%1440;if(o>SPAN)o=o>(SPAN+1440)/2?0:SPAN;return PT+o/SPAN*(CH-PT-PB)};
   const w=Math.max(4,Math.min(22,(CW-PL_-6)/n*.6)),win=t.window;
   const band=`<rect class="band" x="${PL_}" width="${CW-PL_-6}" y="${y(RL.fromMin(RL.toMin(t.bed)-win))}" height="${Math.max(2,y(RL.fromMin(RL.toMin(t.wake)+win))-y(RL.fromMin(RL.toMin(t.bed)-win)))}"/>`;
   const grid=['22:00','02:00','06:00','10:00'].map(h=>`<line class="gl" x1="${PL_}" x2="${CW-6}" y1="${y(h)}" y2="${y(h)}"/><text class="yl" x="${PL_-4}" y="${y(h)+4}" text-anchor="end">${h.slice(0,2)}</text>`).join('');
@@ -39,7 +41,7 @@ function sleepChart(keys){const n=keys.length,t=target(),START=20*60,SPAN=16*60,
     logged++;const ok=RL.onTarget(l,t);if(ok)on++;const y1=y(l.bed),y2=y(l.up);return `<rect class="nb ${ok?'ok':'off'}" x="${x}" y="${y1}" width="${w}" height="${Math.max(3,y2-y1)}" rx="${w/2}"/>`}).join('');
   return svg('sleepc',`Sleep schedule chart. ${on} of ${logged} logged nights on schedule.`,band+grid+bars+xLabels(keys))}
 function togetherChart(keys){const n=keys.length,yh=h=>PT+(1-Math.min(h,12)/12)*(CH-PT-PB),ym=v=>PT+(5-v)/4*(CH-PT-PB),w=Math.max(4,Math.min(22,(CW-PL_-6)/n*.6));
-  const bars=keys.map((k,i)=>{const l=S.sleep[k];if(!l)return '';const h=RL.sleepMinutes(l.bed,l.up)/60;return `<rect class="hb" x="${xAt(i,n)-w/2}" y="${yh(h)}" width="${w}" height="${CH-PB-yh(h)}" rx="3"/>`}).join('');
+  const bars=keys.map((k,i)=>{const l=S.sleep[k];if(!l)return '';const h=RL.sleepMinutes(l.bed,l.up,k)/60;return `<rect class="hb" x="${xAt(i,n)-w/2}" y="${yh(h)}" width="${w}" height="${CH-PB-yh(h)}" rx="3"/>`}).join('');
   const grid=[4,8,12].map(h=>`<line class="gl" x1="${PL_}" x2="${CW-6}" y1="${yh(h)}" y2="${yh(h)}"/><text class="yl" x="${PL_-4}" y="${yh(h)+4}" text-anchor="end">${h}h</text>`).join('');
   const pts=keys.map((k,i)=>{const m=RL.dailyMood(S.entries,k);return m==null?null:`${xAt(i,n)},${ym(m)}`}).filter(Boolean);
   return svg('togc','Hours slept and mood by day.',grid+bars+(pts.length>1?`<polyline class="ln" points="${pts.join(' ')}"/>`:'')+pts.map(p=>{const [cx,cy]=p.split(',');return `<circle class="pt" cx="${cx}" cy="${cy}" r="3"/>`}).join('')+xLabels(keys))}
@@ -52,7 +54,7 @@ function patternsCard(){const p=RL.patterns({sleep:S.sleep,entries:S.entries,tod
 /* ---- weekly recap ---- */
 function lastWeek(){const ws=RL._d.WS(parseKey(RL.dayKeyFor(new Date())));const start=addDays(ws,-7);const keys=Array.from({length:7},(_,i)=>dkey(addDays(start,i)));return {start,keys}}
 function weekStats(){const {start,keys}=lastWeek(),t=target(),logs=keys.filter(k=>S.sleep[k]);
-  const on=logs.filter(k=>RL.onTarget(S.sleep[k],t)).length,mins=logs.map(k=>RL.sleepMinutes(S.sleep[k].bed,S.sleep[k].up));
+  const on=logs.filter(k=>RL.onTarget(S.sleep[k],t)).length,mins=logs.map(k=>RL.sleepMinutes(S.sleep[k].bed,S.sleep[k].up,k));
   const moods=keys.map(k=>RL.dailyMood(S.entries,k)).filter(m=>m!=null);
   return {start,logged:logs.length,on,avg:mins.length?Math.round(mins.reduce((a,b)=>a+b,0)/mins.length):0,mood:moods.length?moods.reduce((a,b)=>a+b,0)/moods.length:null,streak:streakNow()}}
 function recapCard(){const w=weekStats();if(w.logged<3)return '';

@@ -107,3 +107,18 @@ test('badges are earned for consistency and habits',()=>{
   assert.ok(RL.badges({sleep:{},entries:[entry('2026-12-18T22:10:00',3,{src:'winddown'})],settings:T}).includes('winddown'));
   assert.deepEqual(RL.badges({sleep:{},entries:[],settings:T}),[]);
 });
+
+test('sleep-only check-ins count towards Morning habit',()=>{
+  const sleep={};for(let d=12;d<=18;d++)sleep['2026-12-'+d]={bed:'23:00',up:'07:00'};
+  assert.ok(RL.badges({sleep,entries:[],settings:{bed:'02:00',wake:'10:00',window:15}}).includes('checkin7'));
+});
+
+test('sleep length follows clock changes when the date is known',()=>{
+  const prev=process.env.TZ;process.env.TZ='Europe/London';
+  try{
+    assert.equal(RL.sleepMinutes('23:00','07:00','2027-03-28'),420); // clocks go forward
+    assert.equal(RL.sleepMinutes('23:00','07:00','2027-10-31'),540); // clocks go back
+    assert.equal(RL.sleepMinutes('23:00','07:00','2027-01-10'),480);
+    assert.equal(RL.sleepMinutes('23:00','07:00'),480);
+  }finally{if(prev===undefined)delete process.env.TZ;else process.env.TZ=prev}
+});

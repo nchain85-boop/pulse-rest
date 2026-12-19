@@ -13,7 +13,11 @@ var RL=(function(){
   const toMin=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m};
   const fromMin=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
   // Minutes asleep. A wake time at or before the bedtime means the night crossed midnight.
-  const sleepMinutes=(bed,up)=>{const d=toMin(up)-toMin(bed);return d<=0?d+1440:d};
+  // Pass the wake date to follow clock changes (the night the clocks go forward is an hour shorter).
+  const sleepMinutes=(bed,up,wakeKey)=>{const d=toMin(up)-toMin(bed),plain=d<=0?d+1440:d;if(!wakeKey)return plain;
+    const u=P(wakeKey);u.setHours(Math.floor(toMin(up)/60),toMin(up)%60,0,0);
+    const bb=P(wakeKey);if(d<=0)bb.setDate(bb.getDate()-1);bb.setHours(Math.floor(toMin(bed)/60),toMin(bed)%60,0,0);
+    return Math.round((u-bb)/60000)};
   const circDiff=(a,b)=>{const d=Math.abs(toMin(a)-toMin(b))%1440;return Math.min(d,1440-d)};
   const onTarget=(log,t)=>!!log&&circDiff(log.bed,t.bed)<=t.window&&circDiff(log.up,t.wake)<=t.window;
   // Until 4am you haven't slept yet, so the time still belongs to the day before.
@@ -71,7 +75,7 @@ var RL=(function(){
   const BUCKETS=[['Mornings',m=>m>=CUTOFF&&m<720],['Afternoons',m=>m>=720&&m<1080],['Evenings',m=>m>=1080||m<CUTOFF]];
   function patterns({sleep,entries,today}){
     const end=P(dayKeyFor(today)),days=[];
-    for(let i=0;i<90;i++){const k=K(add(end,-i)),m=dailyMood(entries,k);if(sleep[k]&&m!=null)days.push({k,m,mins:sleepMinutes(sleep[k].bed,sleep[k].up)})}
+    for(let i=0;i<90;i++){const k=K(add(end,-i)),m=dailyMood(entries,k);if(sleep[k]&&m!=null)days.push({k,m,mins:sleepMinutes(sleep[k].bed,sleep[k].up,k)})}
     if(days.length<MIN_DAYS)return [];
     const out=[];
     const split=(lim,txt)=>{const hi=days.filter(d=>d.mins>=lim).map(d=>d.m),lo=days.filter(d=>d.mins<lim).map(d=>d.m);
@@ -96,7 +100,8 @@ var RL=(function(){
     const onKeys=Object.keys(sleep).filter(k=>onTarget(sleep[k],t));
     if(longestRun(onKeys)>=7)out.push('week1');
     if(onKeys.length>=30)out.push('nights30');
-    if(longestRun(entries.filter(e=>e.src==='morning').map(e=>dayKeyFor(new Date(e.t))))>=7)out.push('checkin7');
+    // A morning check-in is a logged night or a morning mood, whichever the person did.
+    if(longestRun([...Object.keys(sleep),...entries.filter(e=>e.src==='morning').map(e=>dayKeyFor(new Date(e.t)))])>=7)out.push('checkin7');
     if(entries.some(e=>e.src==='winddown'))out.push('winddown');
     return out;
   }

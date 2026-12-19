@@ -62,3 +62,12 @@ test('share card hides mood by default',()=>withPage({now:'2026-12-15T10:00:00'}
   await page.check('#shareMood');await page.waitForTimeout(150);
   assert.match(await txt(),/mood/i);
 }));
+
+test('late wake-ups stay inside the sleep chart',()=>withPage({now:'2026-12-07T20:00:00'},async({page})=>{
+  const d=data(7);d.sleep['2026-12-06']={bed:'03:00',up:'12:30'};d.sleep['2026-12-05']={bed:'19:30',up:'04:00'};
+  await load(page,base,d);
+  const v=await trends(page);
+  const boxes=await v.locator('svg.sleepc .nb').evaluateAll(els=>els.map(e=>[+e.getAttribute('y'),+e.getAttribute('height')]));
+  for(const [y,h] of boxes){assert.ok(y>=8&&y+h<=148.01,`bar ${y}+${h} inside plot`);assert.ok(h>=0)}
+  const late=boxes[5];assert.ok(late[1]>40,'a 9.5h night is drawn tall, not as a stub');
+}));
