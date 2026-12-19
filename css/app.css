@@ -8,3 +8,10 @@
 nav.tabs .in{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pill{width:33.333%}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* onboarding */
+.obtimes{margin-top:18px}
+.obtimes label{display:grid;gap:6px;font-weight:600;color:var(--mute);font-size:14px}
+.obtimes input[type=time]{font:700 22px Outfit;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.obh3{font-size:17px;margin:20px 0 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip.on{background:var(--hotd);border-color:var(--hotd);color:#fff}
