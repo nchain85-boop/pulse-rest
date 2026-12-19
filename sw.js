@@ -3,7 +3,7 @@
 const CACHE = 'pulse-rest-1';
 // Keep the ?v= numbers in step with the tags in index.html, and bump CACHE when they change.
 const V = '?v=1';
-const SCRIPTS = ['kit/core', 'rest', 'kit/ux', 'kit/fx', 'store', 'onboarding', 'app'];
+const SCRIPTS = ['kit/core', 'rest', 'kit/ux', 'kit/fx', 'store', 'onboarding', 'today', 'app'];
 const FONTS = ['outfit-latin-500', 'outfit-latin-600', 'outfit-latin-700', 'outfit-latin-800', 'inter-latin-400', 'inter-latin-500', 'inter-latin-600'];
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './css/kit.css' + V, './css/app.css' + V, ...SCRIPTS.map(n => './js/' + n + '.js' + V), ...FONTS.map(n => './fonts/' + n + '-normal.woff2')];

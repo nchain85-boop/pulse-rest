@@ -1,0 +1,85 @@
+// Today: morning check-in, mood any time, timeline, wind-down card and the support card.
+const test=require('node:test'),assert=require('node:assert/strict');
+const {serve,open,load}=require('./helpers');
+async function withPage(o,fn){const r=await open(o);try{await fn(r)}finally{await r.browser.close()}}
+let srv,base;
+test.before(async()=>{srv=await serve(0);base='http://127.0.0.1:'+srv.address().port});
+test.after(()=>srv.close());
+const state=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('pulse-rest.v1')));
+const settings={bed:'23:00',wake:'07:00',window:30,tags:['rested','calm','stressed','tired'],theme:'light'};
+const ME=(o={})=>({v:1,demo:false,onboarded:true,settings,sleep:{},entries:[],...o});
+const today=page=>page.locator('#v-today').innerText();
+
+test('morning check-in is one tap on a normal night',()=>withPage({now:'2026-12-19T08:00:00'},async({page})=>{
+  await load(page,base,ME());
+  assert.equal(await page.inputValue('#ciBed'),'23:00');assert.equal(await page.inputValue('#ciUp'),'07:00');
+  assert.match(await today(page),/8h 0m · within your window/);
+  await page.click('[data-mood="4"]');await page.click('[data-act="saveCheckin"]');await page.waitForTimeout(200);
+  const S=await state(page);
+  assert.deepEqual(S.sleep['2026-12-19'],{bed:'23:00',up:'07:00'});
+  assert.equal(S.entries.length,1);assert.equal(S.entries[0].score,4);assert.equal(S.entries[0].src,'morning');
+  assert.equal(await page.locator('#ciBed').count(),0);
+  assert.equal(await page.locator('#streakN').innerText(),'1');
+  assert.match(await today(page),/08:00/);
+}));
+
+test('steppers move by 5 minutes',()=>withPage({now:'2026-12-19T08:00:00'},async({page})=>{
+  await load(page,base,ME());
+  await page.click('[data-step="bed:5"]');await page.click('[data-step="bed:5"]');
+  assert.equal(await page.inputValue('#ciBed'),'23:10');
+  await page.click('[data-step="up:-5"]');
+  assert.equal(await page.inputValue('#ciUp'),'06:55');
+}));
+
+test('mood any time',()=>withPage({now:'2026-12-19T15:30:00'},async({page})=>{
+  await load(page,base,ME({sleep:{'2026-12-19':{bed:'23:00',up:'07:00'}}}));
+  await page.click('[data-act="moodNow"]');
+  await page.click('#sheet [data-mood="3"]');await page.click('#sheet [data-tag="stressed"]');
+  await page.fill('#moodNote','long meeting');await page.click('[data-act="saveMood"]');await page.waitForTimeout(200);
+  const t=await today(page);assert.match(t,/stressed/);assert.match(t,/long meeting/);assert.match(t,/15:30/);
+  await page.click('[data-entry]');
+  assert.ok(await page.locator('#sheet [data-act="delEntry"]').isVisible());
+  await page.click('#sheet [data-mood="2"]');await page.click('[data-act="saveMood"]');
+  const S=await state(page);assert.equal(S.entries.length,1);assert.equal(S.entries[0].score,2);
+}));
+
+test('late-night entry counts for yesterday',()=>withPage({now:'2026-12-20T01:15:00'},async({page})=>{
+  await load(page,base,ME({sleep:{'2026-12-19':{bed:'23:00',up:'07:00'}}}));
+  assert.equal(await page.locator('#ciBed').count(),0,'no morning check-in before 4am');
+  await page.click('[data-act="moodNow"]');await page.click('#sheet [data-mood="3"]');await page.click('[data-act="saveMood"]');
+  assert.match(await today(page),/Saturday 19 December/);
+  assert.match(await today(page),/01:15/);
+}));
+
+test('wind-down card before bed and after it',()=>withPage({now:'2026-12-19T22:05:00'},async({page})=>{
+  await load(page,base,ME({sleep:{'2026-12-19':{bed:'23:00',up:'07:00'}}}));
+  assert.match(await today(page),/Bed in 55 min/);
+  await page.click('#winddown [data-mood="4"]');await page.waitForTimeout(200);
+  const S=await state(page);assert.equal(S.entries.at(-1).src,'winddown');
+  assert.equal(await page.locator('#winddown').count(),0);
+}));
+test('wind-down after bedtime is gentle',()=>withPage({now:'2026-12-20T01:15:00'},async({page})=>{
+  await load(page,base,ME({sleep:{'2026-12-19':{bed:'23:00',up:'07:00'}}}));
+  const card=page.locator('#winddown');
+  assert.match(await card.innerText(),/Past your bedtime/);
+  assert.doesNotMatch(await card.innerText(),/late/i);
+  assert.equal(await card.evaluate(el=>/danger/.test(el.outerHTML)),false);
+}));
+
+test('support card after several very low days',()=>withPage({now:'2026-12-19T12:00:00'},async({page})=>{
+  const low=d=>({id:'e'+d,t:`2026-12-${d}T09:00:00`,score:1,tags:[],note:'',src:'now'});
+  await load(page,base,ME({entries:[low(15),low(17),low(19)]}));
+  const t=await today(page);assert.match(t,/Samaritans/);assert.match(t,/116 123/);
+  await page.click('[data-act="dismissSupport"]');
+  assert.equal((await state(page)).supportShown,'2026-12-19');
+  await page.reload();await page.waitForTimeout(300);
+  assert.doesNotMatch(await today(page),/Samaritans/);
+}));
+
+test('missed nights can be logged late',()=>withPage({now:'2026-12-19T13:00:00'},async({page})=>{
+  await load(page,base,ME({sleep:{'2026-12-17':{bed:'23:00',up:'07:00'}}}));
+  assert.match(await today(page),/Add a night you missed/);
+  await page.click('[data-act="addNight"]');
+  await page.fill('#nightDate','2026-12-18');await page.click('[data-act="saveNight"]');
+  const S=await state(page);assert.deepEqual(S.sleep['2026-12-18'],{bed:'23:00',up:'07:00'});
+}));

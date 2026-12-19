@@ -15,3 +15,37 @@ nav.tabs .in{grid-template-columns:repeat(3,minmax(0,1fr))}
 .obh3{font-size:17px;margin:20px 0 10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip.on{background:var(--hotd);border-color:var(--hotd);color:#fff}
+/* today */
+.h3{font-size:16px;margin:16px 0 10px}
+.trow{display:grid;grid-template-columns:52px 44px 1fr 44px;gap:8px;align-items:center;margin:8px 0}
+.trow label{font-weight:600;color:var(--mute)}
+.trow input{font:700 22px Outfit;text-align:center;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--well);color:var(--ink);width:100%}
+.stp{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--hott);font:700 22px Outfit}
+.cilen{font-weight:600;margin:6px 0 0}
+.faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.face{display:grid;justify-items:center;gap:2px;padding:10px 2px;border-radius:16px;background:var(--well);min-height:64px;transition:transform .15s,background .2s}
+.face span{font-size:28px;line-height:1}
+.face small{font-size:11px;color:var(--mute);font-weight:600}
+.face[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--hot);transform:scale(1.04)}
+.checkin .btn{margin-top:14px}
+.tline{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.tl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tl:last-child{border:0}
+.tlb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:44px}
+.tl .tm{font:600 14px Outfit;color:var(--mute);width:44px;flex:none}
+.tl .em{font-size:24px}
+.tl .ic svg{width:22px;height:22px;color:var(--hott)}
+.tl .tx{flex:1}.tl .link{flex:none;width:auto;margin:0}
+.nowbtn{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:12px}
+.nowbtn svg{width:20px;height:20px}
+.wind{background:linear-gradient(160deg,#2a2466,#4a3bc0);color:#fff}
+.wind .muted{color:rgba(255,255,255,.85)}
+.wind .face{background:rgba(255,255,255,.14)}.wind .face small{color:rgba(255,255,255,.85)}
+.support{border:2px solid var(--hot)}
+.support .plain{padding-left:18px}
+.support a{color:var(--hott)}
+.center{text-align:center}
+.link{color:var(--hott);font-weight:600;text-decoration:underline;min-height:44px;width:auto}
+.fl{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12px 0 6px}
+#sheet input[type=date],#moodNote{width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--well);color:var(--ink)}
+#sheet .g2{margin-top:16px}

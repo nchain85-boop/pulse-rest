@@ -34,7 +34,7 @@ test('targets can be changed before accepting',()=>withPage({},async({page})=>{
   await usual(page,'23:07','06:52');
   await page.fill('#tBed','22:30');await page.click('[data-win="45"]');
   await page.click('[data-obnext]');
-  await page.click('[data-tag="tired"]'); // unselect one starter tag
+  await page.click('#ob [data-tag="tired"]'); // unselect one starter tag
   await page.click('[data-obdone]');await page.waitForTimeout(300);
   const S=await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse-rest.v1')));
   assert.equal(S.settings.bed,'22:30');assert.equal(S.settings.window,45);
