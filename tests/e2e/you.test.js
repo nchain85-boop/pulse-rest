@@ -76,8 +76,10 @@ test('badges show earned and how to earn the rest',()=>withPage({now:'2026-12-19
   const sleep={};for(let d=12;d<=18;d++)sleep['2026-12-'+d]={bed:'23:00',up:'07:00'};
   await load(page,base,ME({sleep,badges:['week1']}));
   const v=await you(page);
-  assert.equal(await v.locator('.badge.got').count(),1);
-  assert.match(await v.locator('.badge.got').innerText(),/Steady week/);
+  // seven logged nights in a row also count as seven morning check-ins
+  assert.equal(await v.locator('.badge.got').count(),2);
+  const got=(await v.locator('.badge.got').allInnerTexts()).join('|');
+  assert.match(got,/Steady week/);assert.match(got,/Morning habit/);
   assert.match(await v.innerText(),/Thirty nights on schedule in total/);
 }));
 

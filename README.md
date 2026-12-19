@@ -23,6 +23,7 @@ Plain HTML, CSS and JavaScript with no build step, in the same style as Pulse:
 - `js/rest.js`: the pure logic (sleep length, schedule window, streak, daily mood, support rule, wind-down timing, patterns, badges). No DOM; unit-tested in Node.
 - `js/store.js` (saved data and sample data), `js/onboarding.js`, `js/today.js`, `js/trends.js`, `js/you.js`, `js/app.js` (tabs and render loop). Scripts share one global scope, so the order in `index.html` matters.
 - `sw.js`: offline cache. Pulse and Pulse Rest share the `nchain85-boop.github.io` site, so this worker only ever deletes caches named `pulse-rest-N`. When CSS or JS change, bump `?v=` in `index.html` and `sw.js` and the `CACHE` number together.
+- Link previews: Open Graph tags in `index.html` use absolute github.io URLs and `icons/og-image.jpg` (1200×630, keep it under 300 KB for WhatsApp).
 - Fonts (Outfit, Inter) are stored in `fonts/` under the SIL Open Font License, so nothing is loaded from other sites.
 
 Design: [`docs/superpowers/specs/2026-12-19-pulse-rest-design.md`](docs/superpowers/specs/2026-12-19-pulse-rest-design.md). Build plan: [`docs/superpowers/plans/2026-12-19-pulse-rest.md`](docs/superpowers/plans/2026-12-19-pulse-rest.md).
