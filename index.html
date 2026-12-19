@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pulse Rest: sleep schedule and mood</title>
+<meta name="description" content="Keep a steady sleep schedule and see how your mood changes through the day. Private by design: your data never leaves your phone.">
+<meta name="theme-color" content="#4a3bc0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/kit.css?v=1">
+<link rel="stylesheet" href="css/app.css?v=1">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="row">
+      <div><h1 id="title">Today</h1><p id="sub">Rest well.</p></div>
+      <div class="flame" id="flame" aria-label="Nights on schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="streakN">0</span></div>
+    </div>
+  </header>
+  <main>
+    <div id="demo"></div>
+    <section class="view" id="v-today"></section>
+    <section class="view" id="v-trends"></section>
+    <section class="view" id="v-you"></section>
+  </main>
+</div>
+
+<nav class="tabs" aria-label="Main"><div class="in" id="tabs"><span class="pill" id="pill"></span></div></nav>
+
+<div class="ob" id="ob" role="dialog" aria-modal="true" aria-label="Set up Pulse Rest"><div class="wrap" id="obw"></div></div>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT"></span><button id="toastU" hidden>Undo</button></div>
+<canvas id="fx"></canvas>
+
+<script src="js/kit/core.js?v=1"></script>
+<script src="js/kit/ux.js?v=1"></script>
+<script src="js/kit/fx.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>

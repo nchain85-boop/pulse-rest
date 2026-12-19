@@ -1,0 +1,10 @@
+/* ---------- Pulse Rest: accent and night palette (overrides kit tokens) ---------- */
+:root{
+--bg:light-dark(#f6f5fb,#0e0d16);--card:light-dark(#ffffff,#1a1826);--ink:light-dark(#1a1830,#eeecf8);--mute:light-dark(#5e5a75,#aaa6c2);
+--line:light-dark(#e6e3f2,#2a2740);--hot:#5b4bd6;--hot2:#9b6dff;--hotd:#4a3bc0;--hott:light-dark(#4a3bc0,#b9adff);
+--well:light-dark(#f1eff9,#221f32);--soft:color-mix(in srgb,var(--hot) 10%,var(--card));
+--danger:light-dark(#b02a37,#ff8a95);--good:light-dark(#2b7a4b,#7fd8a0)}
+.card{box-shadow:0 6px 24px light-dark(rgba(40,30,110,.08),rgba(0,0,0,.4))}
+nav.tabs .in{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pill{width:33.333%}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
