@@ -49,3 +49,28 @@ nav.tabs .in{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fl{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12px 0 6px}
 #sheet input[type=date],#moodNote{width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--well);color:var(--ink)}
 #sheet .g2{margin-top:16px}
+/* trends */
+.seg{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:16px;padding:4px;margin-bottom:14px;box-shadow:0 6px 24px light-dark(rgba(40,30,110,.08),rgba(0,0,0,.4))}
+.seg button{min-height:44px;border-radius:12px;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--hotd);color:#fff}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .xl,.chart .yl{fill:var(--mute);font:600 10px Inter}
+.chart .yl{font-size:11px}
+.chart .ln{fill:none;stroke:var(--hot);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .pt{fill:var(--card);stroke:var(--hot);stroke-width:2}
+.chart .rng{fill:color-mix(in srgb,var(--hot) 18%,transparent)}
+.chart .band{fill:color-mix(in srgb,var(--hot) 12%,transparent)}
+.chart .nb.ok{fill:var(--hot)}
+.chart .nb.off{fill:color-mix(in srgb,var(--hot) 45%,var(--card))}
+.chart .hb{fill:color-mix(in srgb,var(--hot2) 35%,var(--card))}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pattern{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.pattern svg{width:20px;height:20px;flex:none;color:var(--hott);margin-top:2px}
+.recap .btn{margin-top:10px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats3 div{background:var(--well);border-radius:16px;padding:12px;display:grid;text-align:center}
+.stats3 b{font:800 22px Outfit}.stats3 span{font-size:12px;color:var(--mute)}
+.shareimg{width:100%;max-width:300px;height:auto;border-radius:18px;display:block;margin:0 auto 10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--hot)}

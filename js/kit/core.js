@@ -5,6 +5,7 @@ const pad=n=>String(n).padStart(2,'0');
 const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const DAYS=['S','M','T','W','T','F','S'];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const vib=n=>{try{if(globalThis.S?.settings?.haptics!==false&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const icon={
