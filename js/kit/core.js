@@ -5,9 +5,8 @@ const pad=n=>String(n).padStart(2,'0');
 const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const exName=n=>String(n).replace(' (sec)','');
-const fmtT=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
-const vib=n=>{try{if(window.S?.settings?.haptics!==false&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const vib=n=>{try{if(globalThis.S?.settings?.haptics!==false&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const icon={
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M5 12l5 5 9-10"/></svg>',
@@ -26,3 +25,5 @@ const icon={
  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg>'
 };
+// Buttons declare what they do with data-act; modules register handlers here (wired in app.js).
+const ACTIONS={};

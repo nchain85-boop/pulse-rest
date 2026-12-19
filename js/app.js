@@ -16,14 +16,13 @@ function render(){
   $('#title').textContent=TITLES[tab];
   const fn={today:'rToday',trends:'rTrends',you:'rYou'}[tab];
   if(typeof window[fn]==='function')$('#v-'+tab).innerHTML=window[fn]();
+  if(typeof renderDemo==='function')renderDemo();
   if(typeof window.renderHeader==='function')window.renderHeader();
   if(typeof window.afterRender==='function')window.afterRender(tab);
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){vib(8);go(b.dataset.tab)}});
 $('#sheetBg').addEventListener('click',tryCloseSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))tryCloseSheet()});
-// Buttons declare what they do with data-act; view modules register handlers in ACTIONS.
-window.ACTIONS={};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
   if(act==='sheetX')tryCloseSheet();else if(act==='close')closeSheet();
   else if(act==='keepEdit')$('#discard').hidden=true;else if(act==='discard')closeSheet();

@@ -1,0 +1,37 @@
+// Saved data: own storage key, migration of older or partial data, and sample data on first run.
+const test=require('node:test'),assert=require('node:assert/strict');
+const {serve,open,load}=require('./helpers');
+async function withPage(o,fn){const r=await open(o);try{await fn(r)}finally{await r.browser.close()}}
+let srv,base;
+test.before(async()=>{srv=await serve(0);base='http://127.0.0.1:'+srv.address().port});
+test.after(()=>srv.close());
+const state=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('pulse-rest.v1')));
+
+test('fresh start saves pulse-rest.v1 only',()=>withPage({},async({page})=>{
+  await load(page,base,null);
+  await page.evaluate(()=>startFresh());
+  const keys=await page.evaluate(()=>Object.keys(localStorage));
+  assert.ok(keys.includes('pulse-rest.v1'));
+  assert.ok(!keys.includes('pulse.v1'));
+}));
+
+test('migrate fills missing fields',()=>withPage({},async({page})=>{
+  await load(page,base,{v:1,sleep:{}});
+  const S=await page.evaluate(()=>S);
+  assert.equal(S.settings.bed,'23:00');assert.equal(S.settings.wake,'07:00');assert.equal(S.settings.window,30);
+  assert.deepEqual(S.entries,[]);assert.deepEqual(S.settings.tags,['rested','calm','happy','energised','tired','stressed','anxious','low']);
+  assert.equal(S.supportShown,null);
+}));
+
+test('demo banner offers Start fresh',()=>withPage({now:'2026-12-19T10:00:00'},async({page})=>{
+  await load(page,base,null);
+  let S=await state(page);
+  assert.equal(S.demo,true);
+  assert.ok(Object.keys(S.sleep).length>=20,'about three weeks of sample nights');
+  assert.ok(S.entries.length>=21);
+  assert.match(await page.locator('#demo').innerText(),/sample data/i);
+  await page.click('#demo button:has-text("Start fresh")');
+  S=await state(page);
+  assert.equal(S.demo,false);assert.deepEqual(S.sleep,{});assert.deepEqual(S.entries,[]);
+  assert.equal(await page.locator('#demo').innerText(),'');
+}));
