@@ -28,7 +28,7 @@ function rOb(){const w=$('#obw');let body='',foot='';
   }else{
     const all=[...STARTER_TAGS,...EXTRA_TAGS];
     body=`<div class="step"><h2>What do you want to track?</h2><p class="lead">These tags appear when you log a mood. You can change them later.</p>
-      <div class="chips wrapchips" role="group" aria-label="Mood tags">${all.map(t=>`<button class="chip ${ob.tags.includes(t)?'on':''}" data-tag="${t}" aria-pressed="${ob.tags.includes(t)}">${t}</button>`).join('')}</div></div>`;
+      <div class="chips wrapchips" role="group" aria-label="Mood tags">${all.map(t=>`<button class="chip ${ob.tags.includes(t)?'on':''}" data-tag="${t}" aria-pressed="${ob.tags.includes(t)}">${t}</button>`).join('')}</div>${FAM.alsoTry('pulse-rest')}</div>`;
     foot=`<button class="btn wide" data-obdone>Finish</button>`;
   }
   w.innerHTML=obTop()+body+`<div class="foot">${foot}</div>`;focusLayer($('#ob'));

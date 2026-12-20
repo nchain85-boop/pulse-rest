@@ -30,6 +30,6 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
 
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#sheet').classList.contains('on'))render()});
 setInterval(()=>{if(tab==='today'&&document.visibilityState==='visible'&&!$('#sheet').classList.contains('on')&&!document.activeElement?.matches?.('input'))render()},60000);
-function start(){if(typeof window.boot==='function')window.boot();go((location.hash||'#today').slice(1),false)}
+function start(){if(typeof window.boot==='function')window.boot();if(typeof famPublish==='function')famPublish();go((location.hash||'#today').slice(1),false)}
 start();
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});

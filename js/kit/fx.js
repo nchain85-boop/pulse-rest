@@ -1,4 +1,4 @@
-/* ---------- kit: effects, overlays, toast and confirm, copied from Pulse js/fx.js (sounds removed: Rest is a calm app) ---------- */
+/* ---------- Pulse kit 1.0.0: effects, overlays, toast and confirm (no sounds: calm apps) ---------- */
 const FX={P:[],on:false};
 function RM(){return matchMedia('(prefers-reduced-motion:reduce)').matches}
 function fxCols(){const cs=getComputedStyle(document.documentElement);return [cs.getPropertyValue('--hot').trim()||'#ff5a36',cs.getPropertyValue('--hot2').trim()||'#ff8a3d','#ffc23d','#4dabf7','#6fd38f']}
@@ -14,8 +14,8 @@ function centerOf(el){const r=el.getBoundingClientRect();return [r.left+r.width/
 const OQ=[];let oBusy=false;
 function overlay(html,cls,after){OQ.push([html,cls,after]);if(!oBusy)nextOverlay()}
 function nextOverlay(){const it=OQ.shift();if(!it){oBusy=false;return}oBusy=true;const [html,cls,after]=it;const el=document.createElement('div');el.className='celebrate '+(cls||'');el.innerHTML=html+'<p style="opacity:.7;font-size:14px;margin-top:14px">Tap to continue</p>';document.body.appendChild(el);let done=false;const fin=()=>{if(done)return;done=true;el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(()=>{el.remove();after&&after();nextOverlay()},300)};el.addEventListener('click',fin);setTimeout(fin,2800)}
-function streakFlare(n){overlay(`<div class="bigflame">${icon.moon}</div><div class="flip"><span>${n-1}</span><span>${n}</span></div><h2>${n} nights on schedule</h2><p>${n>=30?'A month of steady sleep. Lovely.':'A full week of steady nights.'}</p>`,'flare');setTimeout(()=>confetti(),300);vib([30,40,80])}
-function badgeFlip(b){overlay(`<div class="coin" style="--c:var(--hot)"><div class="face back">${icon.lock}</div><div class="face front">${icon.moon}</div></div><h2>Badge unlocked</h2><b>${esc(b.name)}</b><p>${esc(b.how)}</p>`,'badgeov');setTimeout(()=>confetti(),500);vib([20,30,60])}
+function streakFlare(n,o={}){overlay(`<div class="bigflame">${o.icon||icon.flame}</div><div class="flip"><span>${n-1}</span><span>${n}</span></div><h2>${esc(o.title||n+' in a row')}</h2><p>${esc(o.line||'Keep it going.')}</p>`,'flare');setTimeout(()=>confetti(),300);vib([30,40,80])}
+function badgeFlip(b,o={}){overlay(`<div class="coin" style="--c:var(--hot)"><div class="face back">${icon.lock}</div><div class="face front">${o.icon||icon.trophy}</div></div><h2>Badge unlocked</h2><b>${esc(b.name)}</b><p>${esc(b.how)}</p>`,'badgeov');setTimeout(()=>confetti(),500);vib([20,30,60])}
 /* ---------- toast ---------- */
 let tT;function toast(msg,undo){$('#toastT').textContent=msg;const u=$('#toastU');u.hidden=!undo;u.onclick=()=>{undo();$('#toast').classList.remove('on')};$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?4500:2200)}
 

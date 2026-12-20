@@ -15,9 +15,11 @@ function rToday(){const now=new Date(),dk=RL.dayKeyFor(now),t=target(),out=[];
   if(dk===dkey(now)&&!S.sleep[dk])out.push(checkinCard());
   if(streakNow()===0&&Object.keys(S.sleep).length)out.push(`<p class="muted center">New streak starts tonight. Aim for ${S.settings.bed}.</p>`);
   out.push(timeline(dk));
+  if(!S.demo)out.unshift(FAM.homeScreenBanner('Pulse Rest'));
   out.push(`<button class="btn wide nowbtn" data-act="moodNow">${icon.heart} How are you now?</button>`);
   const missed=[1,2,3,4,5,6,7].some(i=>!S.sleep[dkey(addDays(parseKey(dk),-i))]);
   if(missed)out.push(`<p class="center"><button class="link" data-act="addNight">Add a night you missed</button></p>`);
+  if(!S.demo)out.push(FAM.strip('pulse-rest'),FAM.insightsCard('pulse-rest'));
   return out.join('');
 }
 
@@ -41,14 +43,14 @@ function windCard(w){const soon=w.mode==='soon';
   return `<div class="card wind" id="winddown"><h2>${soon?`Bed in ${w.minsToBed} min`:'Past your bedtime'}</h2><p class="muted">${soon?'Time to start winding down. How was today?':'A quick check-in, then put the phone down. How was today?'}</p>${faces(null,'wd','How was today?')}</div>`}
 function supportCard(){return `<div class="card support" role="region" aria-label="Support"><h2>It sounds like things have been hard</h2>
   <p>You've logged some very low days recently. You don't have to manage on your own. Talking to someone can help.</p>
-  <ul class="plain"><li><b>Samaritans</b>: call 116 123, free, any time, day or night</li><li><b>NHS 111</b>: for urgent help with your mental health</li><li>Outside the UK, <a href="https://findahelpline.com" target="_blank" rel="noopener">find a helpline near you</a></li></ul>
+  <ul class="plain">${FAM.crisisItems()}</ul>
   <button class="btn ghost" data-act="dismissSupport">Thanks, hide this for now</button></div>`}
 
 /* ---- logging ---- */
 function newEntry(score,tags,note,src){return {id:uid(),t:new Date().toISOString(),score,tags,note,src}}
 function afterLog(){
   save();const got=S.demo?[]:RL.badges(S).filter(b=>!S.badges.includes(b));
-  if(got.length){S.badges.push(...got);save();got.forEach(id=>badgeFlip(RL.BADGES.find(b=>b.id===id)))}
+  if(got.length){S.badges.push(...got);save();got.forEach(id=>badgeFlip(RL.BADGES.find(b=>b.id===id),{icon:icon.moon}))}
   render()}
 // Until you check in, the streak shows as if last night will be on schedule, so one missed night doesn't read as 0
 // while a freeze can still cover it.
@@ -57,7 +59,7 @@ function streakNow(){const t=target(),now=new Date(),r=RL.streak({sleep:S.sleep,
 ACTIONS.saveCheckin=()=>{const dk=RL.dayKeyFor(new Date()),prev=streakNow();
   S.sleep[dk]={bed:ci.bed,up:ci.up};if(ci.mood)S.entries.push(newEntry(ci.mood,[...ci.tags],'','morning'));
   Object.assign(ci,{bed:null,up:null,mood:null,tags:[]});
-  const cur=streakNow();if(cur>prev&&(cur===7||cur===30))streakFlare(cur);else{const b=$('[data-act=saveCheckin]');if(b)burst(...centerOf(b))}
+  const cur=streakNow();if(cur>prev&&(cur===7||cur===30))streakFlare(cur,{icon:icon.moon,title:`${cur} nights on schedule`,line:cur>=30?'A month of steady sleep. Lovely.':'A full week of steady nights.'});else{const b=$('[data-act=saveCheckin]');if(b)burst(...centerOf(b))}
   vib(15);afterLog();toast('Morning check-in saved')};
 ACTIONS.moodNow=()=>moodSheet();
 ACTIONS.dismissSupport=()=>{S.supportShown=RL.dayKeyFor(new Date());save();render()};

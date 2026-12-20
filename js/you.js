@@ -1,5 +1,6 @@
 /* ---------- You: targets, tags, theme, badges, backup, about ---------- */
-const PULSE_URL='https://nchain85-boop.github.io/pulse-fitness/';
+// Sister apps, in the same order and wording across the Pulse family.
+const FAMILY=[['Pulse','https://nchain85-boop.github.io/pulse-fitness/','workouts and meals'],['Pulse Money','https://nchain85-boop.github.io/pulse-money/','spending and bills']];
 function applyTheme(){const t=S.settings.theme,r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;
   const dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.dataset.mode=dark?'dark':'light'}
 applyTheme();
@@ -11,10 +12,11 @@ function rYou(){const t=S.settings,earned=new Set([...S.badges,...RL.badges(S)])
   <div class="card"><h2>Mood tags</h2><p class="muted">${t.tags.map(esc).join(', ')||'No tags yet'}</p><button class="btn ghost" data-act="tags">Edit tags</button></div>
   <div class="card"><h2>Badges</h2><div class="badges">${RL.BADGES.map(b=>{const got=earned.has(b.id);return `<div class="badge ${got?'got':''}"><span class="bi" aria-hidden="true">${got?icon.moon:icon.lock}</span><b>${esc(b.name)}</b><small>${got?'Earned':esc(b.how)}</small></div>`}).join('')}</div></div>
   <div class="card"><h2>Appearance</h2><div class="seg" role="group" aria-label="Theme">${[['system','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-theme-pick="${k}" aria-pressed="${t.theme===k}" class="${t.theme===k?'on':''}">${l}</button>`).join('')}</div></div>
-  <div class="card"><h2>Backup</h2><p class="muted">${S.lastBackup?`Last saved ${fmtDayLong(S.lastBackup)}.`:'No backup saved yet.'}</p><div class="g2"><button class="btn ghost" data-act="backup">Save a backup</button><button class="btn ghost" data-act="restore">Restore</button></div><button class="link" data-act="backupText">Copy backup as text instead</button></div>
+  <div class="card"><h2>Backup</h2><p class="muted">${S.lastBackup?`Last saved ${fmtDayLong(S.lastBackup)}.`:'No backup saved yet.'}</p><div class="g2"><button class="btn ghost" data-act="backup">Save a backup</button><button class="btn ghost" data-act="restore">Restore</button></div><button class="link" data-act="backupText">Copy backup as text instead</button><button class="link" data-act="backupFamily">Back up all your Pulse apps in one file</button></div>
+  ${remindersCard()}
   <div class="card about"><h2>About</h2><p><b>Private by design. Your data never leaves your phone.</b> No account, no tracking, no ads.</p>
     <p>Pulse Rest is not a medical tool. If you're worried about your sleep or your mood, talk to your GP.</p>
-    <p class="family">${icon.heart}<span>Part of the Pulse family. Also try <a href="${PULSE_URL}" target="_blank" rel="noopener">Pulse</a> for workouts and meals.</span></p>
+    <p class="family">${icon.heart}<span>Part of the Pulse family. Also try ${FAMILY.map(([n,u,d])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a> for ${d}`).join(' and ')}.</span></p>
     <button class="link" data-act="startFresh">Erase everything and start fresh</button></div>`}
 
 /* ---- schedule ---- */
@@ -53,9 +55,11 @@ ACTIONS.restore=()=>openSheet(`<h2>Restore a backup</h2><p class="muted">Choose 
   <button class="btn wide" data-act="doRestore" style="margin-top:12px">Restore</button>`);
 ACTIONS.doRestore=()=>restoreText($('#restoreTxt').value);
 function restoreText(txt){let o;try{o=JSON.parse(txt)}catch(e){o=null}
+  if(FAM.isFamily(o))return restoreFamily(o);
   if(!o||typeof o!=='object'){toast("That doesn't look like a Pulse Rest backup");return {ok:false}}
   const ours=o.app==='pulse-rest'||(o.v&&Array.isArray(o.entries));
-  if(!ours){toast(Array.isArray(o.sessions)||Array.isArray(o.food)?'This backup is from a different app (Pulse fitness). Restore it there instead.':"That doesn't look like a Pulse Rest backup");return {ok:false}}
+  const other=o.app==='pulse-money'?'Pulse Money':o.app==='pulse'||Array.isArray(o.sessions)||Array.isArray(o.food)?'Pulse (workouts and meals)':null;
+  if(!ours){toast(other?`This backup is from ${other}. Restore it there instead.`:"That doesn't look like a Pulse Rest backup");return {ok:false}}
   ask('Restore this backup? It replaces everything currently stored in Pulse Rest on this phone.',()=>{const prev=JSON.stringify(S);const {app,...rest}=o;void app;
     S=migrate(rest);S.demo=false;S.onboarded=true;save();applyTheme();closeSheet();render();toast('Backup restored',()=>{S=JSON.parse(prev);save();applyTheme();render()})},'Restore',{safe:true,title:'Restore backup?'});
   return {ok:true}}
@@ -67,3 +71,12 @@ document.addEventListener('click',e=>{
   const tg=e.target.closest('.tagpick [data-tag]');if(tg&&tgs){const t=tg.dataset.tag,i=tgs.indexOf(t);i<0?tgs.push(t):tgs.splice(i,1);tg.classList.toggle('on',i<0);tg.setAttribute('aria-pressed',String(i<0));markDirty()}
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
+
+/* ---- Pulse family: one backup for every app, and calendar reminders ---- */
+ACTIONS.backupFamily=()=>{try{const n=FAM.backupAllFile();S.lastBackup=dkey();save();render();toast(`Backup of ${n} Pulse app${n===1?'':'s'} saved to your Downloads`)}catch(e){toast('Saving files is blocked here')}};
+function restoreFamily(f){const names=FAM.summary(f);if(!names.length){toast('That backup is empty');return {ok:false}}
+  ask(`This family backup has ${names.join(', ')}. Restoring replaces what each of those apps has stored on this phone.`,()=>{FAM.restoreAll(f);location.reload()},'Restore all',{safe:true,title:'Restore every app?'});return {ok:true}}
+function restReminders(){const g=S.settings,wind=RL.fromMin((RL.toMin(g.bed)-30+1440)%1440),url=location.href.split('#')[0];
+  return [{label:'Start winding down',when:`Every night at ${wind}, 30 minutes before bed`,title:'Pulse Rest: wind down',details:`Bed at ${g.bed}. Screens down, lights low.`,time:wind,url,file:'pulse-rest-winddown'},
+    {label:'Morning check-in',when:`Every morning at ${g.wake}`,title:'Pulse Rest: morning check-in',details:'Log last night and how you feel. It takes a few seconds.',time:g.wake,url,file:'pulse-rest-morning'}]}
+function remindersCard(){if(S.demo)return '';const list=restReminders();FAM.bindReminders(list);return `<div class="card"><h2>Reminders</h2>${FAM.remindersHTML(list)}</div>`}
