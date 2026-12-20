@@ -9,6 +9,7 @@ a live app by surprise: copy the files across, bump the app's `?v=` and cache nu
 | `js/kit/core.js` | `KIT_VERSION`, `$ $$ esc pad dkey parseKey addDays uid vib`, `icon` set, `ACTIONS`, backup helpers `kitBackup(appId,state,filename)`, `kitBackupText(appId,state)`, `kitReadBackup(text,appId)` (throws `Error('bad-file'|'wrong-app')`) |
 | `js/kit/ux.js` | layers and focus (`showLayer hideLayer focusLayer`), sheets (`openSheet closeSheet tryCloseSheet markDirty`), `countUp`, `fmtDayLong fmtDayShort` |
 | `js/kit/fx.js` | `burst confetti overlay`, `streakFlare(n,{icon,title,line})`, `badgeFlip(badge,{icon})`, `toast(msg,undo)`, `ask(msg,yes,label,{title,no,safe})` |
+| `js/kit/family.js` | `FAM` (Pulse family 1.0.0, also copied to pulse-fitness `js/family.js`): shared daily summary in `pulse-family.v1` (`publish forget read`), `strip(appId)`, `insights() insightsCard(appId)`, family backup (`backupAllFile backupAllText isFamily restoreAll summary`), calendar reminders (`remindersHTML bindReminders googleLink icsFile`), `homeScreenBanner(name)`, local help (`country crisisItems moneyHelp`), `alsoTry(appId)`. Each app publishes numbers only, never notes, and never sample data. |
 | `css/kit.css` | fonts (self-hosted in `fonts/`), base layout, header, cards, buttons, tab bar, sheets, onboarding, overlays |
 
 ## What the host page must provide
