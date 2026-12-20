@@ -1,5 +1,6 @@
 /* ---------- You: targets, tags, theme, badges, backup, about ---------- */
-const PULSE_URL='https://nchain85-boop.github.io/pulse-fitness/';
+// Sister apps, in the same order and wording across the Pulse family.
+const FAMILY=[['Pulse','https://nchain85-boop.github.io/pulse-fitness/','workouts and meals'],['Pulse Money','https://nchain85-boop.github.io/pulse-money/','spending and bills']];
 function applyTheme(){const t=S.settings.theme,r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;
   const dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.dataset.mode=dark?'dark':'light'}
 applyTheme();
@@ -14,7 +15,7 @@ function rYou(){const t=S.settings,earned=new Set([...S.badges,...RL.badges(S)])
   <div class="card"><h2>Backup</h2><p class="muted">${S.lastBackup?`Last saved ${fmtDayLong(S.lastBackup)}.`:'No backup saved yet.'}</p><div class="g2"><button class="btn ghost" data-act="backup">Save a backup</button><button class="btn ghost" data-act="restore">Restore</button></div><button class="link" data-act="backupText">Copy backup as text instead</button></div>
   <div class="card about"><h2>About</h2><p><b>Private by design. Your data never leaves your phone.</b> No account, no tracking, no ads.</p>
     <p>Pulse Rest is not a medical tool. If you're worried about your sleep or your mood, talk to your GP.</p>
-    <p class="family">${icon.heart}<span>Part of the Pulse family. Also try <a href="${PULSE_URL}" target="_blank" rel="noopener">Pulse</a> for workouts and meals.</span></p>
+    <p class="family">${icon.heart}<span>Part of the Pulse family. Also try ${FAMILY.map(([n,u,d])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a> for ${d}`).join(' and ')}.</span></p>
     <button class="link" data-act="startFresh">Erase everything and start fresh</button></div>`}
 
 /* ---- schedule ---- */
@@ -55,7 +56,8 @@ ACTIONS.doRestore=()=>restoreText($('#restoreTxt').value);
 function restoreText(txt){let o;try{o=JSON.parse(txt)}catch(e){o=null}
   if(!o||typeof o!=='object'){toast("That doesn't look like a Pulse Rest backup");return {ok:false}}
   const ours=o.app==='pulse-rest'||(o.v&&Array.isArray(o.entries));
-  if(!ours){toast(Array.isArray(o.sessions)||Array.isArray(o.food)?'This backup is from a different app (Pulse fitness). Restore it there instead.':"That doesn't look like a Pulse Rest backup");return {ok:false}}
+  const other=o.app==='pulse-money'?'Pulse Money':o.app==='pulse'||Array.isArray(o.sessions)||Array.isArray(o.food)?'Pulse (workouts and meals)':null;
+  if(!ours){toast(other?`This backup is from ${other}. Restore it there instead.`:"That doesn't look like a Pulse Rest backup");return {ok:false}}
   ask('Restore this backup? It replaces everything currently stored in Pulse Rest on this phone.',()=>{const prev=JSON.stringify(S);const {app,...rest}=o;void app;
     S=migrate(rest);S.demo=false;S.onboarded=true;save();applyTheme();closeSheet();render();toast('Backup restored',()=>{S=JSON.parse(prev);save();applyTheme();render()})},'Restore',{safe:true,title:'Restore backup?'});
   return {ok:true}}

@@ -22,7 +22,11 @@ function migrate(o){const n=fresh(),out={...n,...o,settings:{...n.settings,...(o
   ['lastBackup','backupNag','supportShown'].forEach(k=>{if(out[k]!=null&&!DAYK.test(out[k]))out[k]=null});
   out.v=1;return out}
 let S;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+// All Pulse apps share one web address, so they share the phone's storage allowance. If saving fails, say so once
+// rather than losing changes without a word. Once there is real data, ask the browser not to clear it when space runs low.
+let saveWarned=false,persistAsked=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned&&typeof toast==='function'){saveWarned=true;toast("Your phone couldn't save that. Free up some space, then save a backup.")}}
+  if(!persistAsked&&!S.demo&&navigator.storage?.persist){persistAsked=true;navigator.storage.persist().catch(()=>{})}}
 
 /* Sample data: three weeks ending last night, so Today, Trends and patterns have something to show.
    A small seeded random keeps it the same on every load. */

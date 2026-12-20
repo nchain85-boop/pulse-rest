@@ -53,7 +53,7 @@ test('refuses a Pulse fitness backup',()=>withPage({},async({page})=>{
   await load(page,base,ME());
   await you(page);await page.click('[data-act=restore]');
   await page.fill('#restoreTxt',JSON.stringify({settings:{kcal:2000},sessions:[],food:[]}));await page.click('[data-act=doRestore]');
-  assert.match(await page.locator('#toastT').innerText(),/This backup is from a different app/);
+  assert.match(await page.locator('#toastT').innerText(),/This backup is from Pulse \(workouts and meals\)/);
   assert.equal((await state(page)).entries.length,1);
 }));
 
@@ -69,7 +69,14 @@ test('family and promise',()=>withPage({},async({page})=>{
   const v=await you(page);const t=await v.innerText();
   assert.match(t,/Private by design\. Your data never leaves your phone\./);
   assert.match(t,/Part of the Pulse family/);
-  assert.equal(await v.locator('a[href="https://nchain85-boop.github.io/pulse-fitness/"]').count(),1);
+  for(const app of ['fitness','money'])assert.equal(await v.locator(`a[href="https://nchain85-boop.github.io/pulse-${app}/"]`).count(),1,app);
+}));
+
+test('a backup from Pulse Money is named, not called junk',()=>withPage({},async({page})=>{
+  await load(page,base,ME());
+  await you(page);await page.click('[data-act=restore]');
+  await page.fill('#restoreTxt',JSON.stringify({app:'pulse-money',settings:{},spends:[]}));await page.click('[data-act=doRestore]');
+  assert.match(await page.locator('#toastT').innerText(),/from Pulse Money/);
 }));
 
 test('badges show earned and how to earn the rest',()=>withPage({now:'2026-12-19T10:00:00'},async({page})=>{
