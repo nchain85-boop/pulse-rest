@@ -26,7 +26,18 @@ let S;
 // rather than losing changes without a word. Once there is real data, ask the browser not to clear it when space runs low.
 let saveWarned=false,persistAsked=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned&&typeof toast==='function'){saveWarned=true;toast("Your phone couldn't save that. Free up some space, then save a backup.")}}
-  if(!persistAsked&&!S.demo&&navigator.storage?.persist){persistAsked=true;navigator.storage.persist().catch(()=>{})}}
+  if(!persistAsked&&!S.demo&&navigator.storage?.persist){persistAsked=true;navigator.storage.persist().catch(()=>{})}
+  famPublish()}
+// Share last night's sleep and each day's average mood (numbers only, never notes or tags) with the other Pulse apps on this phone.
+// Sample data is never shared.
+function famPublish(){if(typeof FAM==='undefined'||!S)return;try{if(S.demo||!S.onboarded){FAM.forget('pulse-rest');return}
+  const days={},cut=FAM.addDays(dkey(),-120),moods={};
+  Object.entries(S.sleep).forEach(([k,v])=>{if(k>=cut)days[k]={sleep:RL.sleepMinutes(v.bed,v.up,k)}});
+  S.entries.forEach(e=>{const k=RL.dayKeyFor(new Date(e.t));if(k>=cut)(moods[k]??=[]).push(e.score)});
+  Object.entries(moods).forEach(([k,a])=>{(days[k]??={}).mood=Math.round(a.reduce((s,x)=>s+x,0)/a.length*10)/10});
+  const dk=RL.dayKeyFor(new Date()),log=S.sleep[dk],t={bed:S.settings.bed,wake:S.settings.wake,window:S.settings.window};
+  const len=m=>`${Math.floor(m/60)}h ${pad(m%60)}m`;
+  FAM.publish('pulse-rest',{line:log?`Slept ${len(RL.sleepMinutes(log.bed,log.up,dk))}${RL.onTarget(log,t)?' · on schedule':''}`:"Last night isn't logged yet",days})}catch(e){}}
 
 /* Sample data: three weeks ending last night, so Today, Trends and patterns have something to show.
    A small seeded random keeps it the same on every load. */

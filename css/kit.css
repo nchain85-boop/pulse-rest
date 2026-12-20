@@ -1,6 +1,6 @@
-/* ---------- kit: shared Pulse family styles ----------
-   Copied from Pulse (pulse-fitness css/app.css, v12). Some rules only apply to Pulse screens and are unused here;
-   they stay so this file can later be lifted into a shared kit unchanged. Rest's own styles live in app.css. */
+/* ---------- Pulse kit 1.0.0: shared Pulse family styles ----------
+   Master copy lives in pulse-money (see js/kit/README.md). Some rules only apply to Pulse fitness screens and are
+   unused here; they stay so every Pulse app can share this file unchanged. App styles and accent colours live in app.css. */
 @font-face{font-family:Outfit;font-weight:500;font-display:swap;src:url(../fonts/outfit-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(../fonts/outfit-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Outfit;font-weight:700;font-display:swap;src:url(../fonts/outfit-latin-700-normal.woff2) format('woff2')}

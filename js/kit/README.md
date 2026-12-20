@@ -1,0 +1,31 @@
+# Pulse kit 1.0.0
+
+Shared building blocks for the Pulse family of apps (Pulse, Pulse Rest, Pulse Money).
+**This folder in `pulse-money` is the master copy.** Each app keeps its own copy, so a kit change never breaks
+a live app by surprise: copy the files across, bump the app's `?v=` and cache number, and test that app on its own.
+
+| File | What it gives you |
+|------|-------------------|
+| `js/kit/core.js` | `KIT_VERSION`, `$ $$ esc pad dkey parseKey addDays uid vib`, `icon` set, `ACTIONS`, backup helpers `kitBackup(appId,state,filename)`, `kitBackupText(appId,state)`, `kitReadBackup(text,appId)` (throws `Error('bad-file'|'wrong-app')`) |
+| `js/kit/ux.js` | layers and focus (`showLayer hideLayer focusLayer`), sheets (`openSheet closeSheet tryCloseSheet markDirty`), `countUp`, `fmtDayLong fmtDayShort` |
+| `js/kit/fx.js` | `burst confetti overlay`, `streakFlare(n,{icon,title,line})`, `badgeFlip(badge,{icon})`, `toast(msg,undo)`, `ask(msg,yes,label,{title,no,safe})` |
+| `css/kit.css` | fonts (self-hosted in `fonts/`), base layout, header, cards, buttons, tab bar, sheets, onboarding, overlays |
+
+## What the host page must provide
+
+- Elements: `#ob` (setup layer) with `#obw`, `#sheet`, `#sheetBg`, `#toast` with `#toastT` and `#toastU`, `#fx` (canvas), `.app`, `nav.tabs`.
+- Script order: `kit/core.js` first, then the app's pure logic, then `kit/ux.js` and `kit/fx.js`, then the app's views.
+- Buttons declare `data-act="name"`; the app wires one click listener that calls `ACTIONS[name](button, event)`.
+- Optional global `S.settings.haptics === false` turns vibration off.
+
+## Theme tokens
+
+Set these in the app's own `css/app.css` to give it its accent:
+`--bg --card --ink --mute --line --well --soft --hot --hot2 --hotd --hott --danger`.
+`--hotd` must give white text at least 4.5:1 contrast (it is the button colour).
+
+## Rules every Pulse app keeps
+
+- Promise line: "Private by design. Your data never leaves your phone."
+- No runtime requests to other sites; fonts are self-hosted.
+- Each app has its own localStorage key and service worker cache prefix, and its worker deletes only its own caches.

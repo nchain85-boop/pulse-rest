@@ -1,4 +1,5 @@
-/* ---------- kit: shared helpers copied from Pulse (pulse-fitness js/core.js) ---------- */
+/* ---------- Pulse kit 1.0.0: shared helpers. Master copy lives in pulse-money; see js/kit/README.md ---------- */
+const KIT_VERSION='1.0.0';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -24,7 +25,20 @@ const icon={
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+ coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2A2.5 2.5 0 0 1 9.5 15M12 6v1.5M12 16.5V18"/></svg>',
+ pot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14l-1.2 8.4A2 2 0 0 1 15.8 20H8.2a2 2 0 0 1-2-1.6zM8 10V8a4 4 0 0 1 8 0v2"/></svg>',
+ wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18M6 6l9-3 1 3"/></svg>',
  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg>'
 };
 // Buttons declare what they do with data-act; modules register handlers here (wired in app.js).
 const ACTIONS={};
+
+/* ---------- backup files ----------
+   Every Pulse app saves backups as JSON tagged with its app id, so a file from one app is never restored into another. */
+function kitBackup(appId,state,filename){const txt=JSON.stringify({app:appId,...state});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return txt}
+function kitBackupText(appId,state){return JSON.stringify({app:appId,...state})}
+// Returns the saved state without the app tag, or throws Error('bad-file') / Error('wrong-app') (with .app set to the other app's id when known).
+function kitReadBackup(text,appId){let o;try{o=JSON.parse(text)}catch(e){o=null}
+  if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('bad-file');
+  if(o.app!==appId){const e=new Error(o.app||Array.isArray(o.sessions)||Array.isArray(o.entries)?'wrong-app':'bad-file');e.app=o.app||(Array.isArray(o.sessions)?'pulse':Array.isArray(o.entries)?'pulse-rest':null);throw e}
+  const {app,...rest}=o;void app;return rest}
