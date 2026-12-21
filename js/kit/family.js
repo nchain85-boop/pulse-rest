@@ -1,4 +1,4 @@
-/* ---------- Pulse family 1.1.0 ----------
+/* ---------- Pulse family 1.1.1 ----------
    The same file ships in every Pulse site (landing page, Pulse Fitness, Pulse Rest, Pulse Money): keep the copies identical.
    CI checks that every copy matches.
    The apps live on one web address, so they can share a small summary on this phone under pulse-family.v1.
@@ -156,7 +156,16 @@ var FAM=(function(){
      Safari can clear a website's saved data after about a week without a visit. Apps added to the Home Screen are kept. */
   const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  function homeScreenBanner(name){const o=read();if(!isIOS()||standalone())return '';if(o.a2hs&&(Date.now()-new Date(o.a2hs))/864e5<14)return '';
+  /* ---- opened from another Pulse app on Android ----
+     A link from an installed Pulse app opens the next app inside the first app's window, so Android paints the top and
+     bottom bars in the first app's colour. A web page can't change that, but once this app is on the Home Screen it gets its own window and colour. */
+  const isAndroid=()=>/Android/i.test(navigator.userAgent);
+  function openedFrom(){if(typeof location==='undefined'||!document.referrer)return null;const here=location.href;
+    const from=Object.values(APPS).find(a=>document.referrer.startsWith(a.url)&&!here.startsWith(a.url));return from?from.name:null}
+  function homeScreenBanner(name){const o=read();if(standalone())return '';if(o.a2hs&&(Date.now()-new Date(o.a2hs))/864e5<14)return '';
+    const from=isAndroid()&&openedFrom();
+    if(from)return `<div class="card fam-a2hs" role="region" aria-label="Give ${esc(name)} its own window"><b>Give ${esc(name)} its own colour</b><p>You opened this from ${esc(from)}, so it's showing in that app's window and colours. Tap <b>⋮</b>, then <b>Open in Chrome</b>, then <b>⋮</b> and <b>Add to Home screen</b>. After that ${esc(name)} opens in its own window.</p><button class="btn ghost sm" data-famhide>Not now</button></div>`;
+    if(!isIOS())return '';
     return `<div class="card fam-a2hs" role="region" aria-label="Keep your data safe"><b>Keep ${esc(name)} safe on this iPhone</b><p>Safari can clear saved data from websites you haven't opened for a week. Tap <b>Share</b> <span aria-hidden="true">⬆︎</span>, then <b>Add to Home Screen</b>, and your streaks stay put.</p><button class="btn ghost sm" data-famhide>Not now</button></div>`}
   if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest('[data-famhide]');if(b){const o=read();o.a2hs=new Date().toISOString();write(o);b.closest('.fam-a2hs')?.remove()}});
 
@@ -208,6 +217,6 @@ var FAM=(function(){
 
   return {APPS,ORDER,KEY,HOME,PRIVACY,read,publish,forget,strip,insights,insightsCard,used,backupAll,backupAllText,backupAllFile,isFamily,restoreAll,summary,
     lock,unlock,isLocked,canLock,download,BACKUP_NOTE,passFields,readPass,askPass,welch,compare,MIN_DAYS,ALPHA,
-    googleLink,icsFile,remindersHTML,bindReminders,homeScreenBanner,isIOS,country,crisisItems,moneyHelp,eatingHelp,homeLink,alsoTry,dk,addDays,VERSION:'1.1.0'};
+    googleLink,icsFile,remindersHTML,bindReminders,homeScreenBanner,isIOS,isAndroid,openedFrom,country,crisisItems,moneyHelp,eatingHelp,homeLink,alsoTry,dk,addDays,VERSION:'1.1.1'};
 })();
 if(typeof module!=='undefined')module.exports=FAM;
