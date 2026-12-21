@@ -86,3 +86,6 @@ nav.tabs .in{grid-template-columns:repeat(3,minmax(0,1fr))}
 .addtag{display:grid;grid-template-columns:1fr auto;gap:8px}
 #newTag,#restoreTxt,#backupOut{width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--well);color:var(--ink)}
 .nudge{border:2px solid var(--hot)}
+.cilen .warn{color:var(--danger);font-weight:600}
+.obskip{display:block;margin:14px auto 0;min-height:44px}
+input[type=time]:focus-within,input[type=date]:focus-within{outline:3px solid var(--sun);outline-offset:2px}

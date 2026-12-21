@@ -1,0 +1,36 @@
+# Runs on every pull request and push to main: syntax check, unit tests, browser tests (Playwright + axe).
+# The site deploys from main through GitHub Pages; making this check required (Settings > Branches) stops a red build merging.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Syntax check every script
+        run: for f in $(git ls-files '*.js'); do node --check "$f" || exit 1; done
+      - name: Install Playwright and Chromium
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Unit tests
+        run: npm test
+      - name: Browser tests
+        run: npm run test:e2e
+      - name: Shared family module matches the landing page copy
+        # js/family.js in nchain85-boop/pulse is the master copy; every app must ship the same file.
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/nchain85-boop/pulse/main/js/family.js -o /tmp/family.js
+          if ! cmp -s /tmp/family.js js/kit/family.js; then
+            echo "::error file=js/kit/family.js::js/kit/family.js differs from nchain85-boop/pulse js/family.js. Copy the master file across (or update the master first)."
+            exit 1
+          fi

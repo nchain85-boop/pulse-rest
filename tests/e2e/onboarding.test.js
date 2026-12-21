@@ -11,7 +11,7 @@ async function usual(page,bed,wake){await page.click('[data-obnext]');await page
 test('setup saves one target for every day',()=>withPage({},async({page})=>{
   await load(page,base,NEW);
   assert.ok(await page.locator('#ob').evaluate(el=>el.classList.contains('on')));
-  assert.match(await page.locator('#obw').innerText(),/Private by design\. Your data never leaves your phone\./);
+  assert.match(await page.locator('#obw').innerText(),/Private by design\. Your logs are stored only on this phone\./);
   await usual(page,'23:07','06:52');
   assert.equal(await page.inputValue('#tBed'),'23:00');assert.equal(await page.inputValue('#tWake'),'06:45');
   await page.click('[data-obnext]');
@@ -41,7 +41,19 @@ test('targets can be changed before accepting',()=>withPage({},async({page})=>{
   assert.ok(!S.settings.tags.includes('tired'));assert.ok(S.settings.tags.includes('calm'));
 }));
 
-test('sample data does not open setup',()=>withPage({},async({page})=>{
+test('first visit: welcome first, sample data one tap away, then setup stays closed',()=>withPage({},async({page})=>{
   await load(page,base,null);
+  assert.ok(await page.locator('#ob').evaluate(el=>el.classList.contains('on')),'welcome opens first, like every Pulse app');
+  await page.click('[data-act=lookAround]');
   assert.ok(!(await page.locator('#ob').evaluate(el=>el.classList.contains('on'))));
+  assert.equal(await page.evaluate(()=>S.demo),true);
+  await page.reload();await page.waitForTimeout(300);
+  assert.ok(!(await page.locator('#ob').evaluate(el=>el.classList.contains('on'))),'sample data does not reopen setup');
+}));
+
+test('bed and up at the same time are refused in setup',()=>withPage({},async({page})=>{
+  await load(page,base,NEW);
+  await page.click('[data-obnext]');await page.fill('#obBed','07:00');await page.fill('#obWake','07:00');await page.click('[data-obnext]');
+  assert.match(await page.locator('#toastT').innerText(),/need to be different/);
+  assert.equal(await page.locator('#obBed').count(),1,'still on the times step');
 }));

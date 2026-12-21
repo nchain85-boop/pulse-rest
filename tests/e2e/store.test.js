@@ -23,14 +23,14 @@ test('migrate fills missing fields',()=>withPage({},async({page})=>{
   assert.equal(S.supportShown,null);
 }));
 
-test('demo banner offers Start fresh',()=>withPage({now:'2026-12-19T10:00:00'},async({page})=>{
-  await load(page,base,null);
+test('demo banner offers to set up your own',()=>withPage({now:'2026-12-19T10:00:00'},async({page})=>{
+  await load(page,base,null);await page.click('[data-act=lookAround]');
   let S=await state(page);
   assert.equal(S.demo,true);
   assert.ok(Object.keys(S.sleep).length>=20,'about three weeks of sample nights');
   assert.ok(S.entries.length>=21);
   assert.match(await page.locator('#demo').innerText(),/sample data/i);
-  await page.click('#demo button:has-text("Start fresh")');
+  await page.click('#demo button:has-text("Set up my schedule")');
   S=await state(page);
   assert.equal(S.demo,false);assert.deepEqual(S.sleep,{});assert.deepEqual(S.entries,[]);
   assert.equal(await page.locator('#demo').innerText(),'');
