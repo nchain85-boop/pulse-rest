@@ -1,8 +1,8 @@
 // Pulse Rest service worker: caches the app shell so it opens offline.
 // Pulse (the fitness app) lives on the same site, so only caches named pulse-rest-N are ever touched here.
-const CACHE = 'pulse-rest-7';
+const CACHE = 'pulse-rest-8';
 // Keep the ?v= numbers in step with the tags in index.html, and bump CACHE when they change.
-const V = '?v=7';
+const V = '?v=8';
 const SCRIPTS = ['kit/core', 'kit/family', 'rest', 'kit/ux', 'kit/fx', 'store', 'onboarding', 'today', 'trends', 'you', 'app'];
 const FONTS = ['outfit-latin-500', 'outfit-latin-600', 'outfit-latin-700', 'outfit-latin-800', 'inter-latin-400', 'inter-latin-500', 'inter-latin-600'];
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
