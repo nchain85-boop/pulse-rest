@@ -53,6 +53,7 @@ nav.tabs .in{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:16px;padding:4px;margin-bottom:14px;box-shadow:0 6px 24px light-dark(rgba(40,30,110,.08),rgba(0,0,0,.4))}
 .seg button{min-height:44px;border-radius:12px;font-weight:600;color:var(--mute)}
 .seg button.on{background:var(--hotd);color:#fff}
+.card .seg.seg3{grid-template-columns:repeat(3,1fr);box-shadow:none;background:var(--soft);margin-bottom:0}
 .chart{width:100%;height:auto;display:block;overflow:visible}
 .chart .gl{stroke:var(--line);stroke-width:1}
 .chart .xl,.chart .yl{fill:var(--mute);font:600 10px Inter}

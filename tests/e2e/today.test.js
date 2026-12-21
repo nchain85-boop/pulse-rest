@@ -88,7 +88,7 @@ test('Today refreshes when the app comes back',()=>withPage({now:'2026-12-19T08:
   await load(page,base,ME());
   await page.evaluate(()=>{$('#v-today').innerHTML='stale'});
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
-  assert.match(await today(page),/Good morning/);
+  assert.match(await today(page),/How did you sleep/);
 }));
 
 test('sample data does not award badges',()=>withPage({now:'2026-12-19T08:00:00'},async({page})=>{
