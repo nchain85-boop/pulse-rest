@@ -24,7 +24,7 @@ function rToday(){const now=new Date(),dk=RL.dayKeyFor(now),t=target(),out=[];
 }
 
 function checkinCard(){const t=target();if(ci.bed==null){ci.bed=t.bed;ci.up=t.wake}
-  return `<div class="card checkin"><h2>Good morning</h2><p class="muted">Last night</p>
+  return `<div class="card checkin"><h2>How did you sleep?</h2><p class="muted">Last night</p>
     ${timeRow('bed','Bed','ciBed',ci.bed)}${timeRow('up','Up','ciUp',ci.up)}
     <p class="cilen" id="ciLen">${ciLen()}</p>
     <h3 class="h3">How are you feeling?</h3>${faces(ci.mood,'ci','How are you feeling this morning?')}
@@ -113,4 +113,5 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='ciBed'||e.target.id==='ciUp'){const key=e.target.id==='ciBed'?'bed':'up';ci[key]=e.target.value||ci[key];$('#ciLen').innerHTML=ciLen()}});
 function renderHeader(){$('#streakN').textContent=streakNow();$('#flame').setAttribute('aria-label',`${streakNow()} nights on schedule`);
-  const h=new Date().getHours();$('#sub').textContent=h<4||h>=21?'Wind down gently.':h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.'}
+  const h=new Date().getHours();const subs={trends:'How your sleep and mood are going.',you:'Schedule, reminders and settings.'};
+  $('#sub').textContent=subs[tab]||(h<4||h>=21?'Wind down gently.':h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.')}

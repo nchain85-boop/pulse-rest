@@ -570,3 +570,6 @@ header.top[data-tod=night]::after{display:none}
 
 .btn.danger{background:var(--danger)}
 @media (max-width:360px){.banner button{white-space:normal;text-align:center;line-height:1.2}}
+
+/* Inline text links: theme colour, not browser blue (UI pass 2026-12) */
+main a:not([class]),.sheet a:not([class]){color:var(--hott);font-weight:600;text-underline-offset:.15em}
