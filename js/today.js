@@ -31,7 +31,8 @@ function checkinCard(){const t=target();if(ci.bed==null){ci.bed=t.bed;ci.up=t.wa
     ${tagChips(S.settings.tags,ci.tags).replace('class="chips"','class="chips ci"')}
     <button class="btn wide" data-act="saveCheckin">Save</button></div>`}
 function timeRow(k,label,id,v){return `<div class="trow"><label for="${id}">${label}</label><button class="stp" data-step="${k}:-5" aria-label="${label} 5 minutes earlier">−</button><input type="time" id="${id}" value="${v}" step="300"><button class="stp" data-step="${k}:5" aria-label="${label} 5 minutes later">+</button></div>`}
-function ciLen(){const m=RL.sleepMinutes(ci.bed,ci.up,RL.dayKeyFor(new Date())),ok=RL.onTarget({bed:ci.bed,up:ci.up},target());return `${hmLen(m)} · ${ok?'within your window ✓':'outside your window'}`}
+function ciLen(){const c=RL.checkNight(ci.bed,ci.up,RL.dayKeyFor(new Date()));if(!c.ok)return `<span class="warn">${esc(c.msg)}</span>`;
+  const ok=RL.onTarget({bed:ci.bed,up:ci.up},target());return `${hmLen(c.mins)} · ${ok?'within your window ✓':'outside your window'}${c.confirm?' · that\'s a long night':''}`}
 
 function timeline(dk){const log=S.sleep[dk],es=RL.entriesFor(S.entries,dk).sort((a,b)=>a.t<b.t?-1:1);
   const rows=[];
@@ -56,11 +57,15 @@ function afterLog(){
 // while a freeze can still cover it.
 function streakNow(){const t=target(),now=new Date(),r=RL.streak({sleep:S.sleep,target:t,today:now});if(r.todayDone)return r.cur;
   const k=RL.dayKeyFor(now),hyp=RL.streak({sleep:{...S.sleep,[k]:{bed:t.bed,up:t.wake}},target:t,today:now});return Math.max(r.cur,hyp.cur-1)}
-ACTIONS.saveCheckin=()=>{const dk=RL.dayKeyFor(new Date()),prev=streakNow();
+// Asks before saving a night over 14 hours, refuses one that doesn't add up.
+function nightOk(bed,up,k,go){const c=RL.checkNight(bed,up,k);if(!c.ok){toast(c.msg.split('. ')[0]);return}
+  if(c.confirm){ask(`That's ${hmLen(c.mins)} of sleep. Is that right?`,go,'Yes, save it',{safe:true,title:'A long night',no:'Change times'});return}go()}
+ACTIONS.saveCheckin=()=>{const dk=RL.dayKeyFor(new Date());nightOk(ci.bed,ci.up,dk,saveCheckinNow)};
+function saveCheckinNow(){const dk=RL.dayKeyFor(new Date()),prev=streakNow();
   S.sleep[dk]={bed:ci.bed,up:ci.up};if(ci.mood)S.entries.push(newEntry(ci.mood,[...ci.tags],'','morning'));
   Object.assign(ci,{bed:null,up:null,mood:null,tags:[]});
   const cur=streakNow();if(cur>prev&&(cur===7||cur===30))streakFlare(cur,{icon:icon.moon,title:`${cur} nights on schedule`,line:cur>=30?'A month of steady sleep. Lovely.':'A full week of steady nights.'});else{const b=$('[data-act=saveCheckin]');if(b)burst(...centerOf(b))}
-  vib(15);afterLog();toast('Morning check-in saved')};
+  vib(15);afterLog();toast('Morning check-in saved')}
 ACTIONS.moodNow=()=>moodSheet();
 ACTIONS.dismissSupport=()=>{S.supportShown=RL.dayKeyFor(new Date());save();render()};
 ACTIONS.addNight=()=>nightSheet(dkey(addDays(parseKey(RL.dayKeyFor(new Date())),-1)));
@@ -89,13 +94,13 @@ function nightSheet(k,edit){const log=S.sleep[k]||{bed:S.settings.bed,up:S.setti
 ACTIONS.saveNight=()=>{const k=$('#nightDate').value,bed=$('#nightBed').value,up=$('#nightUp').value;if(!k||!bed||!up){toast('Fill in the date and both times');return}
   if(k>RL.dayKeyFor(new Date())){toast("That night hasn't happened yet");return}
   const put=()=>{S.sleep[k]={bed,up};closeSheet();afterLog();toast('Night saved')};
-  if(!nsh?.edit&&S.sleep[k]){const o=S.sleep[k];ask(`You already logged ${fmtDayLong(k)} (${o.bed} to ${o.up}). Replace it?`,put,'Replace',{safe:true,title:'Replace this night?'});return}
-  put()};
+  nightOk(bed,up,k,()=>{if(!nsh?.edit&&S.sleep[k]){const o=S.sleep[k];ask(`You already logged ${fmtDayLong(k)} (${o.bed} to ${o.up}). Replace it?`,put,'Replace',{safe:true,title:'Replace this night?'});return}
+    put()})};
 ACTIONS.delNight=()=>{const k=nsh.k,old=S.sleep[k];delete S.sleep[k];closeSheet();save();render();toast('Night deleted',()=>{S.sleep[k]=old;save();render()})};
 
 /* ---- taps on faces, tags and steppers ---- */
 document.addEventListener('click',e=>{
-  const st=e.target.closest('[data-step]');if(st){const [k,d]=st.dataset.step.split(':');ci[k]=RL.fromMin(RL.toMin(ci[k])+ +d);$(k==='bed'?'#ciBed':'#ciUp').value=ci[k];$('#ciLen').textContent=ciLen();vib(6);return}
+  const st=e.target.closest('[data-step]');if(st){const [k,d]=st.dataset.step.split(':');ci[k]=RL.fromMin(RL.toMin(ci[k])+ +d);$(k==='bed'?'#ciBed':'#ciUp').value=ci[k];$('#ciLen').innerHTML=ciLen();vib(6);return}
   const en=e.target.closest('[data-entry]');if(en){moodSheet(en.dataset.entry);return}
   const f=e.target.closest('[data-mood]');
   if(f){const n=+f.dataset.mood,grp=f.closest('.faces');
@@ -106,6 +111,6 @@ document.addEventListener('click',e=>{
   if(tg&&!tg.closest('#ob,.tagpick')){const list=tg.closest('.chips').classList.contains('ci')?ci.tags:msh?.tags;if(!list)return;const t=tg.dataset.tag,i=list.indexOf(t);
     i<0?list.push(t):list.splice(i,1);tg.classList.toggle('on',i<0);tg.setAttribute('aria-pressed',String(i<0));if(tg.closest('#sheet'))markDirty()}
 });
-document.addEventListener('input',e=>{if(e.target.id==='ciBed'||e.target.id==='ciUp'){const key=e.target.id==='ciBed'?'bed':'up';ci[key]=e.target.value||ci[key];$('#ciLen').textContent=ciLen()}});
+document.addEventListener('input',e=>{if(e.target.id==='ciBed'||e.target.id==='ciUp'){const key=e.target.id==='ciBed'?'bed':'up';ci[key]=e.target.value||ci[key];$('#ciLen').innerHTML=ciLen()}});
 function renderHeader(){$('#streakN').textContent=streakNow();$('#flame').setAttribute('aria-label',`${streakNow()} nights on schedule`);
   const h=new Date().getHours();$('#sub').textContent=h<4||h>=21?'Wind down gently.':h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.'}

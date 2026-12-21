@@ -1,6 +1,6 @@
 /* ---------- onboarding ----------
    Four short steps: welcome, usual times, a suggested target (one schedule for every day), and mood tags. */
-const PROMISE='Private by design. Your data never leaves your phone.';
+const PROMISE='Private by design. Your logs are stored only on this phone.';
 const ob={step:0,usual:{bed:'23:00',wake:'07:00'},t:null,tags:null};
 const OB_STEPS=4;
 function openOb(){ob.step=0;ob.usual={bed:S.settings.bed,wake:S.settings.wake};ob.t=null;ob.tags=[...STARTER_TAGS];showLayer($('#ob'));rOb()}
@@ -12,7 +12,7 @@ function rOb(){const w=$('#obw');let body='',foot='';
     body=`<div class="hello step"><div class="brand"><div class="logo" aria-hidden="true">${icon.moon}</div><div><b class="bname">Pulse Rest</b><span>Sleep schedule and mood</span></div></div>
       <h2>Steadier sleep, a clearer head.</h2><p class="lead">Keep a regular bedtime, check in on how you feel during the day, and see how the two connect.</p>
       <ul class="ticks"><li>${icon.check}${PROMISE}</li><li>${icon.check}Free, no account, no ads</li><li>${icon.check}Ten seconds a day</li></ul></div>`;
-    foot=`<button class="btn wide" data-obnext>Get started</button>`;
+    foot=`<button class="btn wide" data-obnext>Get started</button><button class="link obskip" data-act="lookAround">Look around first with sample data</button>`;
   }else if(ob.step===1){
     body=`<div class="step"><h2>When do you usually go to bed and get up?</h2><p class="lead">Roughly is fine. We'll suggest a schedule you can keep.</p>
       <div class="g2 obtimes"><label>Bed<input type="time" id="obBed" value="${ob.usual.bed}" step="300"></label><label>Up<input type="time" id="obWake" value="${ob.usual.wake}" step="300"></label></div></div>`;
@@ -38,7 +38,7 @@ function obRead(){
   if(ob.step===2){ob.t.bed=$('#tBed').value||ob.t.bed;ob.t.wake=$('#tWake').value||ob.t.wake}
 }
 $('#ob').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.hasAttribute('data-obnext')){obRead();ob.step=Math.min(ob.step+1,OB_STEPS-1);rOb();return}
+  if(b.hasAttribute('data-obnext')){obRead();if((ob.step===1&&ob.usual.bed===ob.usual.wake)||(ob.step===2&&ob.t&&ob.t.bed===ob.t.wake)){toast('Bed and up times need to be different');return}ob.step=Math.min(ob.step+1,OB_STEPS-1);rOb();return}
   if(b.hasAttribute('data-obback')){obRead();ob.step=Math.max(0,ob.step-1);rOb();return}
   if(b.dataset.win){obRead();ob.t.window=+b.dataset.win;rOb();return}
   if(b.dataset.tag){const t=b.dataset.tag,i=ob.tags.indexOf(t);i<0?ob.tags.push(t):ob.tags.splice(i,1);b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',String(i<0));return}
@@ -47,4 +47,6 @@ $('#ob').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 });
 $('#ob').addEventListener('input',e=>{if(e.target.id==='tBed'||e.target.id==='tWake'){obRead();const m=RL.sleepMinutes(ob.t.bed,ob.t.wake);$('#tLen').textContent=`${hm(m)} in bed`+(m<420?`. That's under 7 hours. Most adults feel better with 7 to 9, so you could try going to bed a little earlier.`:'')}});
 // Open setup on the first real start (sample data waits for Start fresh).
-function boot(){if(!S.onboarded&&!S.demo)openOb()}
+// First visit: the same welcome as every Pulse app, with set-up first and sample data one tap away.
+function boot(){if(!S.onboarded&&(!S.demo||!S.welcomed))openOb()}
+ACTIONS.lookAround=()=>{S.welcomed=true;save();closeOb();render()};

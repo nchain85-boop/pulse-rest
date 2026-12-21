@@ -17,8 +17,12 @@ function nextOverlay(){const it=OQ.shift();if(!it){oBusy=false;return}oBusy=true
 function streakFlare(n,o={}){overlay(`<div class="bigflame">${o.icon||icon.flame}</div><div class="flip"><span>${n-1}</span><span>${n}</span></div><h2>${esc(o.title||n+' in a row')}</h2><p>${esc(o.line||'Keep it going.')}</p>`,'flare');setTimeout(()=>confetti(),300);vib([30,40,80])}
 function badgeFlip(b,o={}){overlay(`<div class="coin" style="--c:var(--hot)"><div class="face back">${icon.lock}</div><div class="face front">${o.icon||icon.trophy}</div></div><h2>Badge unlocked</h2><b>${esc(b.name)}</b><p>${esc(b.how)}</p>`,'badgeov');setTimeout(()=>confetti(),500);vib([20,30,60])}
 /* ---------- toast ---------- */
-let tT;function toast(msg,undo){$('#toastT').textContent=msg;const u=$('#toastU');u.hidden=!undo;u.onclick=()=>{undo();$('#toast').classList.remove('on')};$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?4500:2200)}
+// Toast and confirm buttons use one delegated listener each (no inline or property handlers, so a strict CSP is possible).
+let tT,tUndo=null,askFn=null;
+document.addEventListener('click',e=>{if(e.target.closest('#toastU')&&tUndo){const f=tUndo;tUndo=null;$('#toast').classList.remove('on');f()}
+  else if(e.target.closest('#askYes')&&askFn){const f=askFn;askFn=null;closeSheet();f()}});
+function toast(msg,undo){$('#toastT').textContent=msg;const u=$('#toastU');u.hidden=!undo;tUndo=undo||null;$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?4500:2200)}
 
 /* ---------- confirm dialog ---------- */
 // Confirm sheet. o.safe uses a normal button for actions that don't delete anything.
-function ask(msg,yes,label='Erase',o={}){openSheet(`<h2>${esc(o.title||'Are you sure?')}</h2><p>${esc(msg)}</p><div class="g2"><button class="btn ghost" data-act="close">${esc(o.no||'Cancel')}</button><button class="btn" id="askYes" ${o.safe?'':'style="background:var(--danger)"'}>${esc(label)}</button></div>`);$('#askYes').onclick=()=>{closeSheet();yes()}}
+function ask(msg,yes,label='Erase',o={}){openSheet(`<h2>${esc(o.title||'Are you sure?')}</h2><p>${esc(msg)}</p><div class="g2"><button class="btn ghost" data-act="close">${esc(o.no||'Cancel')}</button><button class="btn${o.safe?'':' danger'}" id="askYes">${esc(label)}</button></div>`);askFn=yes}

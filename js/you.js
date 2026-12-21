@@ -1,6 +1,6 @@
 /* ---------- You: targets, tags, theme, badges, backup, about ---------- */
 // Sister apps, in the same order and wording across the Pulse family.
-const FAMILY=[['Pulse','https://nchain85-boop.github.io/pulse-fitness/','workouts and meals'],['Pulse Money','https://nchain85-boop.github.io/pulse-money/','spending and bills']];
+const FAMILY=[['Pulse Fitness','https://nchain85-boop.github.io/pulse-fitness/','workouts and meals'],['Pulse Money','https://nchain85-boop.github.io/pulse-money/','spending and bills']];
 function applyTheme(){const t=S.settings.theme,r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;
   const dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.dataset.mode=dark?'dark':'light'}
 applyTheme();
@@ -14,10 +14,10 @@ function rYou(){const t=S.settings,earned=new Set([...S.badges,...RL.badges(S)])
   <div class="card"><h2>Appearance</h2><div class="seg" role="group" aria-label="Theme">${[['system','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-theme-pick="${k}" aria-pressed="${t.theme===k}" class="${t.theme===k?'on':''}">${l}</button>`).join('')}</div></div>
   <div class="card"><h2>Backup</h2><p class="muted">${S.lastBackup?`Last saved ${fmtDayLong(S.lastBackup)}.`:'No backup saved yet.'}</p><div class="g2"><button class="btn ghost" data-act="backup">Save a backup</button><button class="btn ghost" data-act="restore">Restore</button></div><button class="link" data-act="backupText">Copy backup as text instead</button><button class="link" data-act="backupFamily">Back up all your Pulse apps in one file</button></div>
   ${remindersCard()}
-  <div class="card about"><h2>About</h2><p><b>Private by design. Your data never leaves your phone.</b> No account, no tracking, no ads.</p>
+  <div class="card about"><h2>About</h2><p><b>${PROMISE}</b> No account, no tracking, no ads. Calendar reminders are added only if you choose to. <a href="${FAM.PRIVACY}">Privacy notice</a></p>
     <p>Pulse Rest is not a medical tool. If you're worried about your sleep or your mood, talk to your GP.</p>
     <p class="family">${icon.heart}<span>Part of the Pulse family. Also try ${FAMILY.map(([n,u,d])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a> for ${d}`).join(' and ')}.</span></p>
-    <button class="link" data-act="startFresh">Erase everything and start fresh</button></div>`}
+    <button class="link" data-act="startFresh">Erase everything and start fresh</button></div>${FAM.homeLink()}`}
 
 /* ---- schedule ---- */
 let tsh=null;
@@ -28,6 +28,7 @@ function targetsSheet(){const t=S.settings;tsh={window:t.window};
     <button class="btn wide" data-act="saveTargets" style="margin-top:16px">Save</button>`,{guard:true})}
 ACTIONS.targets=()=>targetsSheet();
 ACTIONS.saveTargets=()=>{const bed=$('#sBed').value,wake=$('#sWake').value;if(!bed||!wake){toast('Fill in both times');return}
+  if(bed===wake){toast('Bed and up times need to be different');return}
   Object.assign(S.settings,{bed,wake,window:tsh.window});ci.bed=null;save();closeSheet();render();toast('Schedule saved')};
 
 /* ---- tags ---- */
@@ -44,8 +45,10 @@ ACTIONS.saveTags=()=>{S.settings.tags=tgs;save();closeSheet();render();toast('Ta
 
 /* ---- backup and restore ---- */
 const backupName=()=>`pulse-rest-backup-${dkey()}.json`;
-ACTIONS.backup=()=>{const txt=JSON.stringify({app:'pulse-rest',...S});try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=backupName();document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);S.lastBackup=dkey();save();render();toast('Backup saved to your Downloads')}catch(e){toast('Saving files is blocked here')}};
+// Backups: a sheet explains what the file holds and offers an optional passphrase before saving.
+ACTIONS.backup=()=>openSheet(`<h2>Save a backup</h2><p class="muted">One file with your sleep logs, moods, notes and settings from Pulse Rest.</p><p class="muted fam-note">${FAM.BACKUP_NOTE}</p>${FAM.passFields()}<button class="btn wide" data-act="backupGo">Save the file</button>`,{label:'Save a backup'});
+ACTIONS.backupGo=async()=>{const p=FAM.readPass();if(p===null)return;const txt=JSON.stringify({app:'pulse-rest',...S});
+  try{FAM.download(p?await FAM.lock(txt,p,'pulse-rest'):txt,backupName().replace('.json',p?'-locked.json':'.json'));S.lastBackup=dkey();save();closeSheet();render();toast(p?'Locked backup saved to your Downloads':'Backup saved to your Downloads')}catch(e){toast('Saving files is blocked here')}};
 ACTIONS.backupText=async()=>{const txt=JSON.stringify({app:'pulse-rest',...S});S.lastBackup=dkey();save();
   openSheet(`<h2>Backup as text</h2><p class="muted">Copy this and keep it somewhere safe, like a note or an email to yourself. Paste it into Restore to bring everything back.</p><textarea id="backupOut" rows="6" readonly>${esc(txt)}</textarea><button class="btn wide" data-act="copyBackup" style="margin-top:12px">Copy</button>`);
   render()};
@@ -55,10 +58,11 @@ ACTIONS.restore=()=>openSheet(`<h2>Restore a backup</h2><p class="muted">Choose 
   <button class="btn wide" data-act="doRestore" style="margin-top:12px">Restore</button>`);
 ACTIONS.doRestore=()=>restoreText($('#restoreTxt').value);
 function restoreText(txt){let o;try{o=JSON.parse(txt)}catch(e){o=null}
+  if(FAM.isLocked(o)){FAM.askPass(o,restoreText);return {ok:true,locked:true}}
   if(FAM.isFamily(o))return restoreFamily(o);
   if(!o||typeof o!=='object'){toast("That doesn't look like a Pulse Rest backup");return {ok:false}}
   const ours=o.app==='pulse-rest'||(o.v&&Array.isArray(o.entries));
-  const other=o.app==='pulse-money'?'Pulse Money':o.app==='pulse'||Array.isArray(o.sessions)||Array.isArray(o.food)?'Pulse (workouts and meals)':null;
+  const other=o.app==='pulse-money'?'Pulse Money':o.app==='pulse'||Array.isArray(o.sessions)||Array.isArray(o.food)?'Pulse Fitness':null;
   if(!ours){toast(other?`This backup is from ${other}. Restore it there instead.`:"That doesn't look like a Pulse Rest backup");return {ok:false}}
   ask('Restore this backup? It replaces everything currently stored in Pulse Rest on this phone.',()=>{const prev=JSON.stringify(S);const {app,...rest}=o;void app;
     S=migrate(rest);S.demo=false;S.onboarded=true;save();applyTheme();closeSheet();render();toast('Backup restored',()=>{S=JSON.parse(prev);save();applyTheme();render()})},'Restore',{safe:true,title:'Restore backup?'});
@@ -73,7 +77,8 @@ document.addEventListener('click',e=>{
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
 
 /* ---- Pulse family: one backup for every app, and calendar reminders ---- */
-ACTIONS.backupFamily=()=>{try{const n=FAM.backupAllFile();S.lastBackup=dkey();save();render();toast(`Backup of ${n} Pulse app${n===1?'':'s'} saved to your Downloads`)}catch(e){toast('Saving files is blocked here')}};
+ACTIONS.backupFamily=()=>openSheet(`<h2>Back up every Pulse app</h2><p class="muted">One file with everything stored on this phone by ${FAM.ORDER.filter(a=>localStorage.getItem(FAM.APPS[a].store)).map(a=>FAM.APPS[a].name).join(', ')||'your Pulse apps'}.</p><p class="muted fam-note">${FAM.BACKUP_NOTE}</p>${FAM.passFields()}<button class="btn wide" data-act="backupFamilyGo">Save the file</button>`,{label:'Back up every Pulse app'});
+ACTIONS.backupFamilyGo=async()=>{const p=FAM.readPass();if(p===null)return;try{const n=await FAM.backupAllFile(p);S.lastBackup=dkey();save();closeSheet();render();toast(`${p?'Locked backup':'Backup'} of ${n} Pulse app${n===1?'':'s'} saved to your Downloads`)}catch(e){toast('Saving files is blocked here')}};
 function restoreFamily(f){const names=FAM.summary(f);if(!names.length){toast('That backup is empty');return {ok:false}}
   ask(`This family backup has ${names.join(', ')}. Restoring replaces what each of those apps has stored on this phone.`,()=>{FAM.restoreAll(f);location.reload()},'Restore all',{safe:true,title:'Restore every app?'});return {ok:true}}
 function restReminders(){const g=S.settings,wind=RL.fromMin((RL.toMin(g.bed)-30+1440)%1440),url=location.href.split('#')[0];

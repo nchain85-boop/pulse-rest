@@ -3,7 +3,7 @@
   "private": true,
   "description": "Pulse Rest: a local-first sleep and mood PWA in the Pulse family. No build step; these scripts only run the tests.",
   "scripts": {
-    "test": "node --test tests/rest.test.js tests/family.test.js",
+    "test": "node --test tests/rest.test.js tests/family.test.js tests/insights.test.js",
     "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.js",
     "test:all": "npm test && npm run test:e2e"
   },

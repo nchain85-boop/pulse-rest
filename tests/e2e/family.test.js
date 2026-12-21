@@ -18,7 +18,7 @@ test('Today shows the other apps and insights; Rest publishes numbers only',()=>
   await load(page,base,ME(),{'pulse-family.v1':fam()});
   const t=await page.locator('#v-today').innerText();
   assert.match(t,/Across Pulse/);assert.match(t,/Workout done today/);assert.match(t,/Try it for spending and bills/);
-  assert.match(t,/You sleep 1h 0m longer after days you train/);assert.match(t,/brighter on days you train/);
+  assert.match(t,/nights after a training day have been about 1h 0m longer/);assert.match(t,/tended to be brighter on days you train/);assert.match(t,/unlikely to be chance/);
   const mine=await page.evaluate(()=>JSON.parse(localStorage.getItem('pulse-family.v1')).apps['pulse-rest']);
   assert.match(mine.line,/^Slept 8h 00m · on schedule/);assert.deepEqual(Object.keys(mine.days[day(2)]).sort(),['mood','sleep']);
   assert.deepEqual(errors,[]);

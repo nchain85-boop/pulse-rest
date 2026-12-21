@@ -18,6 +18,13 @@ var RL=(function(){
     const u=P(wakeKey);u.setHours(Math.floor(toMin(up)/60),toMin(up)%60,0,0);
     const bb=P(wakeKey);if(d<=0)bb.setDate(bb.getDate()-1);bb.setHours(Math.floor(toMin(bed)/60),toMin(bed)%60,0,0);
     return Math.round((u-bb)/60000)};
+  // Checks a night before it is saved. Same bed and up time would be read as 0 or 24 hours, so it is refused.
+  // Very long nights (over 14 hours) are allowed only after the person confirms. Returns {ok, mins, confirm?, msg?}.
+  const LONG_NIGHT=14*60;
+  function checkNight(bed,up,wakeKey){if(!bed||!up)return {ok:false,mins:0,msg:'Fill in both times'};
+    if(toMin(bed)===toMin(up))return {ok:false,mins:0,msg:'Bed and up times are the same. Check the times: a night crossing midnight is fine, for example 23:00 to 07:00.'};
+    const mins=sleepMinutes(bed,up,wakeKey);if(mins<=0||mins>=1440)return {ok:false,mins,msg:'That night doesn\'t add up. Check the times.'};
+    return mins>LONG_NIGHT?{ok:true,mins,confirm:true}:{ok:true,mins}}
   const circDiff=(a,b)=>{const d=Math.abs(toMin(a)-toMin(b))%1440;return Math.min(d,1440-d)};
   const onTarget=(log,t)=>!!log&&circDiff(log.bed,t.bed)<=t.window&&circDiff(log.up,t.wake)<=t.window;
   // Until 4am you haven't slept yet, so the time still belongs to the day before.
@@ -107,7 +114,7 @@ var RL=(function(){
   }
 
   const MOODS=[[1,'😞','Very low'],[2,'🙁','Low'],[3,'😐','Okay'],[4,'🙂','Good'],[5,'😄','Great']];
-  return {toMin,fromMin,sleepMinutes,circDiff,onTarget,dayKeyFor,streak,entriesFor,dailyMood,supportNeeded,SUPPORT_TAGS,
+  return {toMin,fromMin,sleepMinutes,checkNight,LONG_NIGHT,circDiff,onTarget,dayKeyFor,streak,entriesFor,dailyMood,supportNeeded,SUPPORT_TAGS,
     suggestTarget,windDown,patterns,MIN_DAYS,badges,BADGES,MOODS,_d:{K,P,add,WS,mean}};
 })();
 if(typeof module!=='undefined')module.exports=RL;

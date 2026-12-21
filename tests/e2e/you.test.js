@@ -40,7 +40,8 @@ test('theme dark persists',()=>withPage({},async({page})=>{
 test('backup round trip',()=>withPage({now:'2026-12-19T10:00:00'},async({page})=>{
   await load(page,base,ME());
   await you(page);
-  const [dl]=await Promise.all([page.waitForEvent('download'),page.click('[data-act=backup]')]);
+  await page.click('[data-act=backup]');assert.match(await page.locator('#sheet').innerText(),/readable text/);
+  const [dl]=await Promise.all([page.waitForEvent('download'),page.click('[data-act=backupGo]')]);
   assert.equal(dl.suggestedFilename(),'pulse-rest-backup-2026-12-19.json');
   const txt=fs.readFileSync(await dl.path(),'utf8');
   await page.evaluate(()=>{S=fresh();S.onboarded=true;save();render()});
@@ -53,7 +54,7 @@ test('refuses a Pulse fitness backup',()=>withPage({},async({page})=>{
   await load(page,base,ME());
   await you(page);await page.click('[data-act=restore]');
   await page.fill('#restoreTxt',JSON.stringify({settings:{kcal:2000},sessions:[],food:[]}));await page.click('[data-act=doRestore]');
-  assert.match(await page.locator('#toastT').innerText(),/This backup is from Pulse \(workouts and meals\)/);
+  assert.match(await page.locator('#toastT').innerText(),/This backup is from Pulse Fitness/);
   assert.equal((await state(page)).entries.length,1);
 }));
 
@@ -67,7 +68,9 @@ test('refuses junk',()=>withPage({},async({page})=>{
 test('family and promise',()=>withPage({},async({page})=>{
   await load(page,base,ME());
   const v=await you(page);const t=await v.innerText();
-  assert.match(t,/Private by design\. Your data never leaves your phone\./);
+  assert.match(t,/Private by design\. Your logs are stored only on this phone\./);
+  assert.equal(await v.locator('a[href="https://nchain85-boop.github.io/pulse/"]').count(),1,'family home link');
+  assert.equal(await v.locator('a[href="https://nchain85-boop.github.io/pulse/privacy.html"]').count(),2,'privacy links');
   assert.match(t,/Part of the Pulse family/);
   for(const app of ['fitness','money'])assert.equal(await v.locator(`a[href="https://nchain85-boop.github.io/pulse-${app}/"]`).count(),1,app);
 }));
@@ -105,4 +108,24 @@ test('backup can be copied as text',()=>withPage({now:'2026-12-19T10:00:00'},asy
   const txt=await page.inputValue('#backupOut');
   const o=JSON.parse(txt);assert.equal(o.app,'pulse-rest');assert.equal(o.entries.length,1);
   assert.equal((await state(page)).lastBackup,'2026-12-19');
+}));
+
+test('locked backup: needs the passphrase to restore',()=>withPage({now:'2026-12-19T10:00:00'},async({page})=>{
+  await load(page,base,ME());
+  await you(page);await page.click('[data-act=backup]');
+  await page.click('.fam-lock summary');await page.fill('#famPass','short');await page.click('[data-act=backupGo]');
+  assert.match(await page.locator('#famPassHint').innerText(),/8 or more/);
+  await page.fill('#famPass','long enough pass');await page.fill('#famPass2','different pass');await page.click('[data-act=backupGo]');
+  assert.match(await page.locator('#famPassHint').innerText(),/don't match/);
+  await page.fill('#famPass2','long enough pass');
+  const [dl]=await Promise.all([page.waitForEvent('download'),page.click('[data-act=backupGo]')]);
+  assert.equal(dl.suggestedFilename(),'pulse-rest-backup-2026-12-19-locked.json');
+  const txt=fs.readFileSync(await dl.path(),'utf8');assert.ok(!/entries|sleep/.test(txt),'file is encrypted');
+  await page.evaluate(()=>{S=fresh();S.onboarded=true;save();render()});
+  await page.click('[data-act=restore]');await page.fill('#restoreTxt',txt);await page.click('[data-act=doRestore]');
+  await page.waitForSelector('#famUnlock');await page.fill('#famUnlock','wrong pass');await page.click('[data-famunlock]');
+  await page.waitForFunction(()=>/doesn't match/.test(document.querySelector('#famUnlockHint').textContent));
+  await page.fill('#famUnlock','long enough pass');await page.click('[data-famunlock]');
+  await page.waitForSelector('#askYes');await page.click('#askYes');
+  const S=await state(page);assert.equal(S.entries.length,1);assert.ok(S.sleep['2026-12-18']);
 }));

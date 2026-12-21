@@ -61,6 +61,6 @@ function loadState(){let raw=null;try{raw=JSON.parse(localStorage.getItem(KEY))}
 loadState();
 
 // Sample-data banner on Today.
-function renderDemo(){$('#demo').innerHTML=S.demo&&tab==='today'?`<div class="banner" role="region" aria-label="Sample data"><span>This is sample data, so you can look around.</span><button data-act="startFresh">Start fresh</button></div>`:''}
+function renderDemo(){$('#demo').innerHTML=S.demo&&tab==='today'?`<div class="banner" role="region" aria-label="Sample data"><span>Sample data, to look around.</span><button data-act="startFresh">Set up my schedule</button></div>`:''}
 ACTIONS.startFresh=()=>{if(S.demo||(!S.entries.length&&!Object.keys(S.sleep).length)){startFresh();return}
   ask('This erases all your sleep logs and moods on this phone. Save a backup first if you might want them back.',startFresh,'Erase everything',{title:'Erase everything?'})};

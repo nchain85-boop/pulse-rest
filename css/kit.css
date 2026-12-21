@@ -567,3 +567,6 @@ header.top[data-tod=night]::after{display:none}
 .mmenu{display:grid;gap:8px;margin-top:8px}
 .mmenu .btn{justify-content:flex-start;text-align:start}
 .mdots{min-width:44px;padding:0 10px;font-size:20px;line-height:1;letter-spacing:1px}
+
+.btn.danger{background:var(--danger)}
+@media (max-width:360px){.banner button{white-space:normal;text-align:center;line-height:1.2}}

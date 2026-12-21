@@ -92,7 +92,7 @@ test('Today refreshes when the app comes back',()=>withPage({now:'2026-12-19T08:
 }));
 
 test('sample data does not award badges',()=>withPage({now:'2026-12-19T08:00:00'},async({page})=>{
-  await load(page,base,null);
+  await load(page,base,null);await page.click('[data-act=lookAround]');
   await page.click('[data-mood="4"]');await page.click('[data-act="saveCheckin"]');await page.waitForTimeout(200);
   assert.deepEqual((await state(page)).badges,[]);
   assert.equal(await page.locator('.celebrate.badgeov').count(),0);
@@ -140,4 +140,27 @@ test('face groups have their own labels',()=>withPage({now:'2026-12-19T08:00:00'
   await load(page,base,ME({settings:{...settings,bed:'08:30',wake:'16:30'}})); // wind-down card and check-in on screen together
   const labels=await page.locator('#v-today .faces').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')));
   assert.equal(labels.length,2);assert.notEqual(labels[0],labels[1]);
+}));
+
+test('a morning check-in with the same bed and up time is refused, not saved as 24 hours',()=>withPage({now:'2026-12-19T08:00:00'},async({page})=>{
+  await load(page,base,{v:1,demo:false,onboarded:true,settings:{bed:'23:00',wake:'07:00',window:30,tags:[],theme:'system'},sleep:{},entries:[]});
+  await page.fill('#ciBed','07:00');await page.fill('#ciUp','07:00');await page.dispatchEvent('#ciUp','input');
+  assert.match(await page.locator('#ciLen').innerText(),/same/);
+  await page.click('[data-act="saveCheckin"]');
+  assert.match(await page.locator('#toastT').innerText(),/Bed and up times are the same/);
+  assert.deepEqual((await state(page)).sleep,{});
+}));
+
+test('a night over 14 hours asks first; an overnight night saves normally',()=>withPage({now:'2026-12-19T08:00:00'},async({page})=>{
+  await load(page,base,{v:1,demo:false,onboarded:true,settings:{bed:'23:00',wake:'07:00',window:30,tags:[],theme:'system'},sleep:{},entries:[]});
+  await page.fill('#ciBed','18:00');await page.fill('#ciUp','10:00');await page.dispatchEvent('#ciUp','input');
+  await page.click('[data-act="saveCheckin"]');
+  assert.match(await page.locator('#sheet').innerText(),/16h 0m of sleep/);
+  await page.click('[data-act=close]');assert.deepEqual((await state(page)).sleep,{},'nothing saved after Change times');
+  await page.click('[data-act="saveCheckin"]');await page.click('#askYes');
+  assert.deepEqual((await state(page)).sleep['2026-12-19'],{bed:'18:00',up:'10:00'});
+  // normal overnight
+  await page.evaluate(()=>{S.sleep={};save();render()});
+  await page.fill('#ciBed','23:30');await page.fill('#ciUp','07:15');await page.dispatchEvent('#ciUp','input');await page.click('[data-act="saveCheckin"]');
+  assert.deepEqual((await state(page)).sleep['2026-12-19'],{bed:'23:30',up:'07:15'});
 }));

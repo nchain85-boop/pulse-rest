@@ -1,8 +1,8 @@
 # Pulse Rest
 
-Keep a steady sleep schedule and see how your mood changes through the day. Pulse Rest is the second app in the Pulse family, after [Pulse](https://nchain85-boop.github.io/pulse-fitness/) for workouts and meals.
+Keep a steady sleep schedule and see how your mood changes through the day. Pulse Rest is the second app in the Pulse family, after [Pulse Fitness](https://nchain85-boop.github.io/pulse-fitness/) for workouts and meals. Family home: https://nchain85-boop.github.io/pulse/
 
-**Private by design. Your data never leaves your phone.** There's no account, no tracking and no ads. Everything is stored in your browser on your phone (`localStorage` key `pulse-rest.v1`), and you can save or restore a backup file from the You tab.
+**Private by design. Your logs are stored only on this phone.** There's no account, no tracking and no ads. Everything is stored in your browser (`localStorage` key `pulse-rest.v1`). Nothing you log is sent to a server; the only things that leave the phone are links you choose to open (such as a Google Calendar reminder). See the [Pulse privacy notice](https://nchain85-boop.github.io/pulse/privacy.html). Back up from the You tab, optionally locked with a passphrase.
 
 ## What it does
 
@@ -11,7 +11,8 @@ Keep a steady sleep schedule and see how your mood changes through the day. Puls
 - **Wind-down card**: from an hour before your target bedtime, Today offers a calm last check-in.
 - **Nights on schedule**: your streak counts nights where both bed and wake times fall within your window (±30 minutes by default). One missed night a week is covered by a streak freeze.
 - **Trends**: mood, sleep schedule, and the two together by week or month. Patterns show up in plain words after two weeks, and a weekly recap comes with a share image (it leaves your mood out unless you tick "Include mood").
-- **Support**: if you log very low days several times in a short while, Today gently points to Samaritans (116 123) and NHS 111.
+- **Support**: if you log very low days several times in a short while, Today gently points to support for your country (Samaritans and NHS 111 in the UK; findahelpline.com where the country isn't known).
+- **Sanity checks**: a night with the same bed and up time is refused, and a night over 14 hours asks you to confirm.
 
 It's a phone web app: open it in your phone's browser and add it to your home screen. After the first visit it works offline.
 
@@ -36,6 +37,8 @@ npm test          # unit tests for js/rest.js
 npm run test:e2e  # browser journeys and accessibility checks (Playwright + axe-core)
 npm run test:all
 ```
+
+CI: `.github/workflows/test.yml` runs a syntax check, the unit tests and the browser tests on every pull request and push to `main`, and checks that the shared `family.js` is identical to the master copy in [nchain85-boop/pulse](https://github.com/nchain85-boop/pulse/blob/main/js/family.js). To stop a red build from deploying, make the **Tests** check required for `main` (Settings, Branches).
 
 ## Deploying
 
